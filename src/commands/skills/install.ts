@@ -67,11 +67,13 @@ export default class SkillsInstall extends BaseCommand {
 
       if (status === "installed") {
         ui.success(`Skill for ${label} installed to \`${path}\`.`);
+      } else if (status === "updated") {
+        ui.success(`Skill for ${label} updated in \`${path}\`.`);
       } else if (status === "current") {
         ui.info(`The skill for ${label} is already up to date.`);
       } else {
         ui.warning(
-          `\`${path}\` says something else, so it was kept. Pass \`--force\` to replace it.`,
+          `\`${path}\` was changed, so it was kept. Pass \`--force\` to replace it.`,
         );
       }
     }

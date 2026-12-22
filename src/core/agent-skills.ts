@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
@@ -31,9 +32,25 @@ export const detectAgents = (project: boolean): Agent[] =>
 export type Installed = {
   agent: Agent;
   path: string;
-  /** `kept` is a file that says something else, which only `--force` replaces. */
-  status: "installed" | "current" | "kept";
+  /** `kept` is a file somebody changed, which only `--force` replaces. */
+  status: "installed" | "updated" | "current" | "kept";
 };
+
+const SEAL =
+  /\n<!-- Installed by `eufaturo skills:install`: ([0-9a-f]{64}) -->\n$/;
+
+const digest = (text: string): string =>
+  createHash("sha256").update(text).digest("hex");
+
+/** Ends the skill with its own checksum, which tells a copy nobody changed from one somebody did. */
+export const sealed = (skill: string): string =>
+  `${skill}\n<!-- Installed by \`eufaturo skills:install\`: ${digest(skill)} -->\n`;
+
+function isUntouched(contents: string): boolean {
+  const seal = SEAL.exec(contents);
+
+  return seal !== null && digest(contents.slice(0, seal.index)) === seal[1];
+}
 
 export function installSkill(
   agent: Agent,
@@ -46,14 +63,17 @@ export function installSkill(
     SKILL,
     "SKILL.md",
   );
-  const skill = readFileSync(SOURCE, "utf8");
+  const skill = sealed(readFileSync(SOURCE, "utf8"));
+  const exists = existsSync(path);
 
-  if (existsSync(path)) {
-    if (readFileSync(path, "utf8") === skill) {
+  if (exists) {
+    const contents = readFileSync(path, "utf8");
+
+    if (contents === skill) {
       return { agent, path, status: "current" };
     }
 
-    if (!force) {
+    if (!force && !isUntouched(contents)) {
       return { agent, path, status: "kept" };
     }
   }
@@ -61,5 +81,5 @@ export function installSkill(
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, skill);
 
-  return { agent, path, status: "installed" };
+  return { agent, path, status: exists ? "updated" : "installed" };
 }

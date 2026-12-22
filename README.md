@@ -142,6 +142,8 @@ The `skills:install` command teaches Claude Code, Cursor, Junie, GitHub Copilot 
 eufaturo skills:install
 ```
 
+Run it again after updating the CLI to update the skill. A copy you have changed is kept unless you pass `--force`.
+
 ## Contributing
 
 Run a command from the source with `pnpm dev`, and every check with `pnpm verify`:

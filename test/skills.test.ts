@@ -11,6 +11,7 @@ import { join } from "node:path";
 import { type TestContext, test } from "node:test";
 import { renderCommand, runCommand } from "@laravel/baton/testing";
 import SkillsInstall from "../src/commands/skills/install.js";
+import { sealed } from "../src/core/agent-skills.js";
 import { COMMANDS } from "../src/index.js";
 
 const skill = readFileSync(
@@ -41,14 +42,23 @@ test("installs for the agents it finds, and keeps a changed skill", async (t) =>
   mkdirSync(join(folder, ".claude"));
 
   assert.equal(await status(), "installed");
-  assert.equal(readFileSync(file, "utf8"), skill);
+  assert.equal(readFileSync(file, "utf8"), sealed(skill));
   assert.equal(await status(), "current");
 
-  writeFileSync(file, "Mine.");
-  assert.equal(await status(), "kept");
-  assert.equal(readFileSync(file, "utf8"), "Mine.");
-  assert.equal(await status("--force"), "installed");
-  assert.equal(readFileSync(file, "utf8"), skill);
+  writeFileSync(file, sealed("What an earlier version said.\n"));
+  assert.equal(await status(), "updated");
+  assert.equal(readFileSync(file, "utf8"), sealed(skill));
+
+  const changed = sealed(skill).replace("# Eufaturo CLI", "# Ours");
+
+  for (const mine of [changed, `${sealed(skill)}Ours.\n`, "Ours."]) {
+    writeFileSync(file, mine);
+    assert.equal(await status(), "kept");
+    assert.equal(readFileSync(file, "utf8"), mine);
+  }
+
+  assert.equal(await status("--force"), "updated");
+  assert.equal(readFileSync(file, "utf8"), sealed(skill));
 });
 
 test("asks which agents, and says when there are none to find", async (t) => {
