@@ -90,7 +90,14 @@ export default class DocumentCreate extends DocumentCommand {
       flags.customer === undefined && data.customer !== undefined
         ? data.customer
         : customerBody(
-            await this.find(ui, api, customers, customers.path, flags.customer),
+            await this.find(
+              ui,
+              api,
+              customers,
+              customers.path,
+              flags.customer,
+              "needs",
+            ),
           );
 
     const lines =

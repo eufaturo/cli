@@ -901,6 +901,18 @@
         "tags": [
           "Customers"
         ],
+        "parameters": [
+          {
+            "name": "include",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "priceGroup"
+            },
+            "description": "Include related resources. Comma-separated. Allowed: priceGroup, currency, paymentMethod"
+          }
+        ],
         "responses": {
           "200": {
             "description": "`Customer`",
@@ -2609,6 +2621,18 @@
         "summary": "Get Document",
         "tags": [
           "Documents"
+        ],
+        "parameters": [
+          {
+            "name": "include",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "counterparty"
+            },
+            "description": "Include related resources. Comma-separated. Allowed: counterparty, lines, taxes, sequence, documentPayments, shippingMethod"
+          }
         ],
         "responses": {
           "200": {
@@ -5435,6 +5459,18 @@
         "tags": [
           "Products"
         ],
+        "parameters": [
+          {
+            "name": "include",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "unit"
+            },
+            "description": "Include related resources. Comma-separated. Allowed: unit, brands, categories, suppliers"
+          }
+        ],
         "responses": {
           "200": {
             "description": "`Product`",
@@ -6813,6 +6849,18 @@
         "tags": [
           "Recurring Invoices"
         ],
+        "parameters": [
+          {
+            "name": "include",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "template"
+            },
+            "description": "Include related resources. Comma-separated. Allowed: template, documents"
+          }
+        ],
         "responses": {
           "200": {
             "description": "`RecurringInvoice`",
@@ -7809,6 +7857,18 @@
         "summary": "Get Sequence",
         "tags": [
           "Sequences"
+        ],
+        "parameters": [
+          {
+            "name": "include",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "cashVatSequence"
+            },
+            "description": "Include related resources. Comma-separated. Allowed: cashVatSequence, mainSequence"
+          }
         ],
         "responses": {
           "200": {
@@ -9193,6 +9253,18 @@
         "tags": [
           "Taxes"
         ],
+        "parameters": [
+          {
+            "name": "include",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "taxRegion"
+            },
+            "description": "Include related resources. Comma-separated. Allowed: taxRegion"
+          }
+        ],
         "responses": {
           "200": {
             "description": "`Tax`",
@@ -10137,6 +10209,12 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/Brand"
+          },
+          "included": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
           }
         }
       },
@@ -10218,6 +10296,12 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/Restored"
+          },
+          "included": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
           }
         }
       },
@@ -10335,6 +10419,12 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/Category"
+          },
+          "included": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
           }
         }
       },
@@ -10538,6 +10628,12 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/Customer"
+          },
+          "included": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
           }
         }
       },
@@ -10655,6 +10751,12 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/Address"
+          },
+          "included": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
           }
         }
       },
@@ -10772,6 +10874,12 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/Currency"
+          },
+          "included": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
           }
         }
       },
@@ -11059,6 +11167,12 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/Document"
+          },
+          "included": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
           }
         }
       },
@@ -11176,6 +11290,12 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/PaymentCondition"
+          },
+          "included": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
           }
         }
       },
@@ -11293,6 +11413,12 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/PaymentMethod"
+          },
+          "included": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
           }
         }
       },
@@ -11410,6 +11536,12 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/PriceGroup"
+          },
+          "included": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
           }
         }
       },
@@ -11534,7 +11666,7 @@
                         "properties": {
                           "type": {
                             "type": "string",
-                            "example": ""
+                            "example": "suppliers"
                           },
                           "id": {
                             "type": "string"
@@ -11641,6 +11773,12 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/Product"
+          },
+          "included": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
           }
         }
       },
@@ -11687,6 +11825,12 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/Archived"
+          },
+          "included": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
           }
         }
       },
@@ -11834,6 +11978,12 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/Stock"
+          },
+          "included": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
           }
         }
       },
@@ -12009,6 +12159,12 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/RecurringInvoice"
+          },
+          "included": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
           }
         }
       },
@@ -12184,6 +12340,12 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/Sequence"
+          },
+          "included": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
           }
         }
       },
@@ -12301,6 +12463,12 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/ShippingMethod"
+          },
+          "included": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
           }
         }
       },
@@ -12418,6 +12586,12 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/Supplier"
+          },
+          "included": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
           }
         }
       },
@@ -12565,6 +12739,12 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/Tax"
+          },
+          "included": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
           }
         }
       },
@@ -12682,6 +12862,12 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/Unit"
+          },
+          "included": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
           }
         }
       },
@@ -12799,6 +12985,12 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/Vehicle"
+          },
+          "included": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
           }
         }
       },
@@ -12916,6 +13108,12 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/Location"
+          },
+          "included": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
           }
         }
       }

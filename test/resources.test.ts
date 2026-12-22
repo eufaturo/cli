@@ -24,6 +24,7 @@ type Schema = {
 };
 
 type Operation = {
+  parameters?: { name: string; description?: string }[];
   requestBody?: { content: Record<string, { schema: Schema }> };
 };
 
@@ -132,6 +133,18 @@ for (const resource of resources) {
             .toSorted(),
           `${topic}:create asks for what the API requires`,
         );
+      }
+    }
+
+    if (COMMANDS[`${topic}:get`] !== undefined) {
+      const allowed =
+        operations[`${template}/{}`]?.get?.parameters
+          ?.find(({ name }) => name === "include")
+          ?.description?.split("Allowed: ")[1]
+          ?.split(", ") ?? [];
+
+      for (const name of resource.include ?? []) {
+        assert.ok(allowed.includes(name), `${topic}:get includes ${name}`);
       }
     }
 
@@ -357,4 +370,66 @@ test("a customer's address lives under the customer", async (t) => {
 
   assert.deepEqual(run.json, []);
   assert.equal(api.received[0]?.route, `GET /v1/customers/${ID}/addresses`);
+});
+
+test("a key that can't view related records still works on the record", async (t) => {
+  const refusal = {
+    status: 403,
+    body: {
+      errors: [{ detail: "Including [priceGroup] needs a permission." }],
+    },
+  };
+  const plain = { body: { data: { ...customer, relationships: [] } } };
+
+  const api = await fakeApi(t, {
+    [`GET /v1/customers/${ID}`]: [
+      refusal,
+      plain,
+      refusal,
+      plain,
+      refusal,
+      plain,
+      plain,
+      refusal,
+    ],
+    [`PATCH /v1/customers/${ID}`]: { body: { data: customer } },
+    [`DELETE /v1/customers/${ID}`]: { status: 204, body: "" },
+  });
+  signIn();
+
+  const got = await runCommand(command("customer:get"), [ID]);
+
+  assert.equal(got.exitCode, 0, got.stderr);
+  assert.partialDeepStrictEqual(got.json, { name: "Ana Silva" });
+  assert.match(got.stderr, /Including \[priceGroup\] needs a permission/);
+
+  const renamed = await runCommand(command("customer:update"), [
+    ID,
+    "--name=Ana",
+  ]);
+
+  assert.equal(renamed.exitCode, 0, renamed.stderr);
+  assert.deepEqual(api.received.at(-1)?.body, { name: "Ana" });
+
+  const billing = await runCommand(command("customer:update"), [
+    ID,
+    "--language=en",
+  ]);
+
+  assert.match(billing.error?.message ?? "", /Pass --currency-id\./);
+  assert.equal(
+    api.received.filter(({ route }) => route.startsWith("PATCH")).length,
+    1,
+  );
+
+  const deleted = await runCommand(command("customer:delete"), [ID, "--force"]);
+
+  assert.equal(deleted.exitCode, 0, deleted.stderr);
+
+  const drafted = await runCommand(command("document:create"), [
+    `--customer=${ID}`,
+    '--line={"name":"Hi"}',
+  ]);
+
+  assert.match(drafted.error?.message ?? "", /needs a permission/);
 });

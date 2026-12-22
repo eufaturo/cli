@@ -13,7 +13,7 @@ export abstract class DocumentCommand extends ResourceCommand {
     api: RecordsApi,
     wanted: string | undefined,
   ): Promise<FlatRecord> {
-    return this.find(ui, api, documents, documents.path, wanted);
+    return this.find(ui, api, documents, documents.path, wanted, "needs");
   }
 
   /** The one named, the company's default one, or the one picked when there is no default. */

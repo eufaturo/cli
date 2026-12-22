@@ -17,11 +17,7 @@ import {
   sentence,
   titleCase,
 } from "../../core/resource.js";
-import {
-  includes,
-  pathOf,
-  ResourceCommand,
-} from "../../core/resource-command.js";
+import { pathOf, ResourceCommand } from "../../core/resource-command.js";
 
 /**
  * The commands every kind of record shares. Each function makes one command for one resource, so
@@ -183,7 +179,14 @@ export function getCommand(resource: Resource) {
       const api = this.records(ui, flags.company);
       const wanted = named(resource, args);
       const { path } = await this.pathFor(ui, api, resource, wanted.parent);
-      const record = await this.find(ui, api, resource, path, wanted.record);
+      const record = await this.find(
+        ui,
+        api,
+        resource,
+        path,
+        wanted.record,
+        "shows",
+      );
 
       this.respond(record);
 
@@ -359,7 +362,14 @@ export function updateCommand(resource: Resource) {
       const api = this.records(ui, flags.company);
       const wanted = named(resource, args);
       const { path } = await this.pathFor(ui, api, resource, wanted.parent);
-      const before = await this.find(ui, api, resource, path, wanted.record);
+      const before = await this.find(
+        ui,
+        api,
+        resource,
+        path,
+        wanted.record,
+        "shows",
+      );
 
       const chosen =
         resource.data === true
@@ -423,7 +433,16 @@ function keepSiblings(
     const [group = "", inner] = field.key.split(".");
 
     if (inner !== undefined && changed.has(group) && !has(body, field.key)) {
-      put(body, field.key, valueFor(field, currentValue(field, before)));
+      const value = currentValue(field, before);
+
+      if (value === "" && field.required === true) {
+        throw new EufaturoError(
+          `Could not read the ${field.label.toLowerCase()} set now, which has to be sent along. Pass \`--${flagOf(field)}\`.`,
+          { code: "invalid_input", exitCode: 2 },
+        );
+      }
+
+      put(body, field.key, valueFor(field, value));
     }
   }
 }
@@ -464,7 +483,14 @@ export function deleteCommand(resource: Resource) {
       const api = this.records(ui, flags.company);
       const wanted = named(resource, args);
       const { path } = await this.pathFor(ui, api, resource, wanted.parent);
-      const record = await this.find(ui, api, resource, path, wanted.record);
+      const record = await this.find(
+        ui,
+        api,
+        resource,
+        path,
+        wanted.record,
+        "ignores",
+      );
       const name = resource.name(record);
 
       await this.destroy(
@@ -539,7 +565,7 @@ export function actionCommand(resource: Resource, action: RecordAction) {
       const { path } = await this.pathFor(ui, api, resource, parent);
       const before: FlatRecord | undefined = byIdOnly
         ? undefined
-        : await this.find(ui, api, resource, path, wanted);
+        : await this.find(ui, api, resource, path, wanted, "ignores");
       const id = before?.id ?? wanted ?? "";
       const name = before === undefined ? id : resource.name(before);
 
@@ -550,11 +576,17 @@ export function actionCommand(resource: Resource, action: RecordAction) {
         );
       }
 
-      const after = await ui.spin(`${sentence(verb)}...`, async () => {
-        await api.act(`${pathOf(path, id)}/${verb}`);
+      await ui.spin(`${sentence(verb)}...`, () =>
+        api.act(`${pathOf(path, id)}/${verb}`),
+      );
 
-        return api.get(pathOf(path, id), includes(resource));
-      });
+      const after = await this.read(
+        ui,
+        api,
+        resource,
+        pathOf(path, id),
+        "ignores",
+      );
 
       this.respond(after);
 

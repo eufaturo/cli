@@ -1374,6 +1374,7 @@ export interface components {
         };
         BrandResponse: {
             data: components["schemas"]["Brand"];
+            included?: Record<string, never>[];
         };
         Deleted: {
             /** @example  */
@@ -1409,6 +1410,7 @@ export interface components {
         };
         RestoredResponse: {
             data: components["schemas"]["Restored"];
+            included?: Record<string, never>[];
         };
         Category: {
             /** @example  */
@@ -1446,6 +1448,7 @@ export interface components {
         };
         CategoryResponse: {
             data: components["schemas"]["Category"];
+            included?: Record<string, never>[];
         };
         Customer: {
             /** @example customers */
@@ -1505,6 +1508,7 @@ export interface components {
         };
         CustomerResponse: {
             data: components["schemas"]["Customer"];
+            included?: Record<string, never>[];
         };
         Address: {
             /** @example  */
@@ -1542,6 +1546,7 @@ export interface components {
         };
         AddressResponse: {
             data: components["schemas"]["Address"];
+            included?: Record<string, never>[];
         };
         Currency: {
             /** @example  */
@@ -1579,6 +1584,7 @@ export interface components {
         };
         CurrencyResponse: {
             data: components["schemas"]["Currency"];
+            included?: Record<string, never>[];
         };
         Document: {
             /** @example  */
@@ -1659,6 +1665,7 @@ export interface components {
         };
         DocumentResponse: {
             data: components["schemas"]["Document"];
+            included?: Record<string, never>[];
         };
         PaymentCondition: {
             /** @example  */
@@ -1696,6 +1703,7 @@ export interface components {
         };
         PaymentConditionResponse: {
             data: components["schemas"]["PaymentCondition"];
+            included?: Record<string, never>[];
         };
         PaymentMethod: {
             /** @example  */
@@ -1733,6 +1741,7 @@ export interface components {
         };
         PaymentMethodResponse: {
             data: components["schemas"]["PaymentMethod"];
+            included?: Record<string, never>[];
         };
         PriceGroup: {
             /** @example  */
@@ -1770,6 +1779,7 @@ export interface components {
         };
         PriceGroupResponse: {
             data: components["schemas"]["PriceGroup"];
+            included?: Record<string, never>[];
         };
         Product: {
             /** @example  */
@@ -1803,7 +1813,7 @@ export interface components {
                 };
                 suppliers?: {
                     data?: {
-                        /** @example  */
+                        /** @example suppliers */
                         type: string;
                         id: string;
                     } | null;
@@ -1836,6 +1846,7 @@ export interface components {
         };
         ProductResponse: {
             data: components["schemas"]["Product"];
+            included?: Record<string, never>[];
         };
         Archived: {
             /** @example  */
@@ -1855,6 +1866,7 @@ export interface components {
         };
         ArchivedResponse: {
             data: components["schemas"]["Archived"];
+            included?: Record<string, never>[];
         };
         Stock: {
             /** @example  */
@@ -1900,6 +1912,7 @@ export interface components {
         };
         StockResponse: {
             data: components["schemas"]["Stock"];
+            included?: Record<string, never>[];
         };
         RecurringInvoice: {
             /** @example  */
@@ -1952,6 +1965,7 @@ export interface components {
         };
         RecurringInvoiceResponse: {
             data: components["schemas"]["RecurringInvoice"];
+            included?: Record<string, never>[];
         };
         Sequence: {
             /** @example  */
@@ -2004,6 +2018,7 @@ export interface components {
         };
         SequenceResponse: {
             data: components["schemas"]["Sequence"];
+            included?: Record<string, never>[];
         };
         ShippingMethod: {
             /** @example  */
@@ -2041,6 +2056,7 @@ export interface components {
         };
         ShippingMethodResponse: {
             data: components["schemas"]["ShippingMethod"];
+            included?: Record<string, never>[];
         };
         Supplier: {
             /** @example  */
@@ -2078,6 +2094,7 @@ export interface components {
         };
         SupplierResponse: {
             data: components["schemas"]["Supplier"];
+            included?: Record<string, never>[];
         };
         Tax: {
             /** @example  */
@@ -2123,6 +2140,7 @@ export interface components {
         };
         TaxResponse: {
             data: components["schemas"]["Tax"];
+            included?: Record<string, never>[];
         };
         Unit: {
             /** @example  */
@@ -2160,6 +2178,7 @@ export interface components {
         };
         UnitResponse: {
             data: components["schemas"]["Unit"];
+            included?: Record<string, never>[];
         };
         Vehicle: {
             /** @example  */
@@ -2197,6 +2216,7 @@ export interface components {
         };
         VehicleResponse: {
             data: components["schemas"]["Vehicle"];
+            included?: Record<string, never>[];
         };
         Location: {
             /** @example  */
@@ -2234,6 +2254,7 @@ export interface components {
         };
         LocationResponse: {
             data: components["schemas"]["Location"];
+            included?: Record<string, never>[];
         };
     };
     responses: {
@@ -2760,7 +2781,10 @@ export interface operations {
     };
     "api.v1.customer.show": {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Include related resources. Comma-separated. Allowed: priceGroup, currency, paymentMethod */
+                include?: string;
+            };
             header?: never;
             path: {
                 /** @description The Customer ID */
@@ -3574,7 +3598,10 @@ export interface operations {
     };
     "api.v1.document.show": {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Include related resources. Comma-separated. Allowed: counterparty, lines, taxes, sequence, documentPayments, shippingMethod */
+                include?: string;
+            };
             header?: never;
             path: {
                 /** @description The Document ID */
@@ -4995,7 +5022,10 @@ export interface operations {
     };
     "api.v1.product.show": {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Include related resources. Comma-separated. Allowed: unit, brands, categories, suppliers */
+                include?: string;
+            };
             header?: never;
             path: {
                 /** @description The Product ID */
@@ -5648,7 +5678,10 @@ export interface operations {
     };
     "api.v1.recurring-invoice.show": {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Include related resources. Comma-separated. Allowed: template, documents */
+                include?: string;
+            };
             header?: never;
             path: {
                 /** @description The Recurring Invoice ID */
@@ -6146,7 +6179,10 @@ export interface operations {
     };
     "api.v1.sequence.show": {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Include related resources. Comma-separated. Allowed: cashVatSequence, mainSequence */
+                include?: string;
+            };
             header?: never;
             path: {
                 /** @description The Sequence ID */
@@ -6844,7 +6880,10 @@ export interface operations {
     };
     "api.v1.tax.show": {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Include related resources. Comma-separated. Allowed: taxRegion */
+                include?: string;
+            };
             header?: never;
             path: {
                 /** @description The Tax ID */

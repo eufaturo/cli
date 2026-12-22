@@ -1,5 +1,6 @@
-import { feedFor, type Page } from "@laravel/baton/core";
+import { feedFor, type Page, writeWarningJson } from "@laravel/baton/core";
 import type { Ui } from "@laravel/baton/headless";
+import { ApiError } from "../api/errors.js";
 import { type Query, RecordsApi } from "../api/records.js";
 import { EufaturoCommand } from "./command.js";
 import { EufaturoError } from "./errors.js";
@@ -12,8 +13,11 @@ const looksLikeId = ({ numbered }: Resource, wanted: string): boolean =>
 export const pathOf = (path: string, id: string): string =>
   `${path}/${encodeURIComponent(id)}`;
 
-export const includes = ({ include }: Resource): Query =>
-  include === undefined ? {} : { include: include.join(",") };
+/**
+ * What a command does with a record's related ones. The API refuses the whole request when the key
+ * can't view one of them, so only a command that `needs` them lets that stop it.
+ */
+type Related = "needs" | "shows" | "ignores";
 
 export abstract class ResourceCommand extends EufaturoCommand {
   protected records(ui: Ui, company?: string): RecordsApi {
@@ -27,15 +31,54 @@ export abstract class ResourceCommand extends EufaturoCommand {
     resource: Resource,
     path: string,
     wanted: string | undefined,
+    related: Related,
   ): Promise<FlatRecord> {
     const id =
       wanted === undefined
         ? (await this.pick(ui, api, resource, path)).id
         : await this.idOf(ui, api, resource, path, wanted);
 
-    return ui.spin(`Fetching ${resource.noun}...`, () =>
-      api.get(pathOf(path, id), includes(resource)),
-    );
+    return this.read(ui, api, resource, pathOf(path, id), related);
+  }
+
+  protected async read(
+    ui: Ui,
+    api: RecordsApi,
+    resource: Resource,
+    address: string,
+    related: Related,
+  ): Promise<FlatRecord> {
+    const fetching = `Fetching ${resource.noun}...`;
+
+    if (resource.include === undefined || related === "ignores") {
+      return ui.spin(fetching, () => api.get(address));
+    }
+
+    const include = resource.include.join(",");
+
+    try {
+      return await ui.spin(fetching, () => api.get(address, { include }));
+    } catch (error) {
+      if (
+        related === "needs" ||
+        !(error instanceof ApiError) ||
+        error.status !== 403
+      ) {
+        throw error;
+      }
+
+      // Without them a key that can't view the record itself is still refused, and says so.
+      const record = await ui.spin(fetching, () => api.get(address));
+      const message = `Related records were left out. ${error.message}`;
+
+      ui.warning(message);
+
+      if (this.jsonEnabled()) {
+        writeWarningJson(message);
+      }
+
+      return record;
+    }
   }
 
   protected async idOf(
