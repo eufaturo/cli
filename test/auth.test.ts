@@ -42,6 +42,7 @@ test("signs in once the browser approves, and keeps the key private", async (t) 
         company: granted.company,
         environment: "live",
         expires_at: null,
+        old_key_revoked: null,
       },
     ],
   );
@@ -76,22 +77,36 @@ test("shows a person the code and address", async (t) => {
   assert.match(run.output, /Signed in to `?Padaria Central`? \(Production\)\./);
 });
 
-test("signing in again replaces the company's key", async (t) => {
-  await fakeApi(t, {
+test("signing in again replaces the company's key, and revokes the old one", async (t) => {
+  const api = await fakeApi(t, {
     [START]: { status: 201, body: deviceCode },
     [TOKEN]: {
       body: { ...account("cmp_1", "Padaria Central"), api_key: "ek_live_new" },
     },
+    [REVOKE]: [{ status: 204 }, { status: 500 }],
   });
-  new ConfigStore().save(account("cmp_1", "Padaria Central"));
-  new ConfigStore().save(account("cmp_2", "Oficina"));
-
-  await runCommand(Auth, ["--no-browser"]);
-
   const store = new ConfigStore();
 
+  store.save(account("cmp_1", "Padaria Central"));
+  store.save(account("cmp_2", "Oficina"));
+
+  const run = await runCommand(Auth, ["--no-browser"]);
+
+  assert.equal(run.exitCode, 0, run.stderr);
+  assert.match(run.stdout, /"old_key_revoked":true/);
   assert.equal(store.accounts().length, 2);
   assert.equal(store.defaultAccount()?.api_key, "ek_live_new");
+  assert.deepEqual(
+    api.received
+      .filter(({ route }) => route === REVOKE)
+      .map(({ authorization }) => authorization),
+    ["Bearer ek_live_cmp_1"],
+  );
+
+  const again = await renderCommand(Auth, ["--no-browser"]);
+
+  assert.equal(again.exitCode, 0, again.output);
+  assert.match(again.output, /old key could not be revoked/);
 });
 
 for (const [error, code] of [

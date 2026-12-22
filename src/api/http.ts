@@ -1,29 +1,129 @@
+import { setTimeout as sleep } from "node:timers/promises";
 import { EufaturoError } from "../core/errors.js";
 import { apiUrl } from "../core/settings.js";
 
 const TIMEOUT_MS = 30_000;
 
+/** How long to wait before each new try of a change that got no answer. */
+const RETRY_AFTER_MS = [500, 1_500];
+
+/** How long to wait for an earlier try that Eufaturo is still working on. */
+const STILL_RUNNING_MS = 30_000;
+
+export const IDEMPOTENCY_HEADER = "Idempotency-Key";
+
+/**
+ * A change whose connection broke may have gone through. It is sent again with the same key, which
+ * Eufaturo answers with the first result instead of making the change twice.
+ */
 export async function request(input: Request): Promise<Response> {
-  let response: Response;
+  const repeatable = input.headers.has(IDEMPOTENCY_HEADER);
+  let failures = 0;
+  let waitUntil = 0;
 
-  try {
-    response = await fetch(input, {
-      redirect: "manual",
-      signal: AbortSignal.timeout(TIMEOUT_MS),
-    });
-  } catch (error) {
-    throw new EufaturoError(`Could not reach Eufaturo at \`${apiUrl()}\`.`, {
-      code: "connection_failed",
-      cause: error,
-    });
+  for (;;) {
+    let response: Response;
+
+    try {
+      response = await send(input.clone());
+
+      if (repeatable && LOST_BY_GATEWAY.has(response.status)) {
+        throw new GatewayError(`HTTP ${response.status}`);
+      }
+    } catch (error) {
+      if (failures === 0 && !(repeatable && mayHaveArrived(error))) {
+        throw new EufaturoError(
+          `Could not reach Eufaturo at \`${apiUrl()}\`.`,
+          {
+            code: "connection_failed",
+            cause: error,
+          },
+        );
+      }
+
+      const wait = RETRY_AFTER_MS[failures];
+
+      if (wait === undefined) {
+        throw outcomeUnknown(error);
+      }
+
+      failures += 1;
+      await sleep(wait);
+
+      continue;
+    }
+
+    // Too many requests says nothing about the try before it.
+    if (failures > 0 && response.status === 429) {
+      throw outcomeUnknown();
+    }
+
+    if (failures > 0 && isStillRunning(response)) {
+      waitUntil ||= Date.now() + STILL_RUNNING_MS;
+
+      if (Date.now() >= waitUntil) {
+        throw outcomeUnknown();
+      }
+
+      await sleep(1_000);
+
+      continue;
+    }
+
+    if (response.status >= 300 && response.status < 400) {
+      throw unreadable(response.status);
+    }
+
+    return response;
   }
-
-  if (response.status >= 300 && response.status < 400) {
-    throw unreadable(response.status);
-  }
-
-  return response;
 }
+
+/** Reads the whole answer, so that one cut short counts as no answer. */
+async function send(input: Request): Promise<Response> {
+  const response = await fetch(input, {
+    redirect: "manual",
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+  });
+  const body = await response.arrayBuffer();
+
+  return new Response(body.byteLength === 0 ? null : body, {
+    status: response.status,
+    headers: response.headers,
+  });
+}
+
+/** The server in front gave up waiting, whatever became of the request behind it. */
+const LOST_BY_GATEWAY = new Set([502, 504]);
+
+class GatewayError extends Error {}
+
+const BROKEN_CONNECTION = new Set([
+  "ECONNRESET",
+  "EPIPE",
+  "ETIMEDOUT",
+  "UND_ERR_BODY_TIMEOUT",
+  "UND_ERR_HEADERS_TIMEOUT",
+  "UND_ERR_SOCKET",
+]);
+
+function mayHaveArrived(error: unknown): boolean {
+  const { name, cause } = error as Error;
+
+  return (
+    error instanceof GatewayError ||
+    name === "TimeoutError" ||
+    BROKEN_CONNECTION.has((cause as { code?: string } | undefined)?.code ?? "")
+  );
+}
+
+const isStillRunning = (response: Response): boolean =>
+  response.status === 409 && response.headers.has("Retry-After");
+
+const outcomeUnknown = (cause?: unknown): EufaturoError =>
+  new EufaturoError(
+    "Eufaturo stopped answering, so this may or may not have gone through. Check before you try again.",
+    { code: "outcome_unknown", cause },
+  );
 
 export async function jsonFrom(response: Response): Promise<unknown> {
   const body = await response.text();

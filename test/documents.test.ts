@@ -163,6 +163,28 @@ test("finalizing needs a yes, or --force", async (t) => {
 
   assert.equal(refused.error?.code, "force_required");
   assert.ok(!api.received.some(({ route }) => route === FINALIZE));
+  assert.match(
+    refused.error?.message ?? "",
+    /in Padaria Central \(Production\)\? This can't be undone\. Pass --force/,
+  );
+
+  const sandbox = account("cmp_2", "Padaria Central (Training)");
+
+  new ConfigStore().save({ ...sandbox, environment: "test" });
+
+  const training = await runCommand(command("document:finalize"), [ID]);
+
+  assert.match(training.error?.message ?? "", /\(Training\) \(Sandbox\)\?/);
+
+  process.env.EUFATURO_API_KEY = "ek_test_env";
+
+  const keyed = await runCommand(command("document:finalize"), [ID]);
+
+  assert.match(
+    keyed.error?.message ?? "",
+    /the company of EUFATURO_API_KEY \(Sandbox\)\?/,
+  );
+  delete process.env.EUFATURO_API_KEY;
 
   const run = await runCommand(command("document:finalize"), [
     ID,
@@ -201,7 +223,7 @@ test("paying defaults to all that is due, and says what it will issue", async (t
     [ID, "--date=2026-12-22"],
     {
       answers: {
-        [`Issue a receipt for 24.60 EUR on invoice 2026/3 \`${ID}\`? This can't be undone.`]: true,
+        [`Issue a receipt for 24.60 EUR on invoice 2026/3 \`${ID}\` in \`Padaria Central\` (Production)? This can't be undone.`]: true,
       },
     },
   );
@@ -365,7 +387,7 @@ test("cancelling asks for a reason, then for a yes", async (t) => {
   const cancelled = await renderCommand(command("document:cancel"), [ID], {
     answers: {
       Reason: "Issued twice",
-      [`Cancel invoice 2026/3 \`${ID}\`? This can't be undone.`]: true,
+      [`Cancel invoice 2026/3 \`${ID}\` in \`Padaria Central\` (Production)? This can't be undone.`]: true,
     },
   });
 

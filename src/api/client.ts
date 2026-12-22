@@ -1,7 +1,8 @@
+import { randomUUID } from "node:crypto";
 import createClient, { type Client } from "openapi-fetch";
 import { apiUrl } from "../core/settings.js";
 import { ApiError } from "./errors.js";
-import { jsonFrom, request } from "./http.js";
+import { IDEMPOTENCY_HEADER, jsonFrom, request } from "./http.js";
 import type { paths } from "./schema.js";
 
 export type ApiClient = Client<paths>;
@@ -17,6 +18,11 @@ export function createApiClient(apiKey: string): ApiClient {
   });
 
   client.use({
+    onRequest({ request }) {
+      if (request.method !== "GET") {
+        request.headers.set(IDEMPOTENCY_HEADER, randomUUID());
+      }
+    },
     async onResponse({ response }) {
       const body = await jsonFrom(response.clone());
 

@@ -1,7 +1,7 @@
 import { link, pairs } from "@laravel/baton/callout";
 import { cli } from "@laravel/baton/oclif";
 import { Flags } from "@oclif/core";
-import { startSignIn, waitForApproval } from "../api/sign-in.js";
+import { revokeKey, startSignIn, waitForApproval } from "../api/sign-in.js";
 import { accountOutput, environmentLabel } from "../core/accounts.js";
 import { openInBrowser } from "../core/browser.js";
 import { EufaturoCommand } from "../core/command.js";
@@ -55,9 +55,31 @@ export default class Auth extends EufaturoCommand {
       waitForApproval(code),
     );
 
+    const old = this.store
+      .accounts()
+      .find(({ company }) => company.id === account.company.id);
+
     this.store.save(account);
 
-    this.respond({ status: "signed_in", ...accountOutput(account) });
+    // Only once the new key is safely stored, so a failure never leaves the person with neither.
+    const revoked =
+      old === undefined
+        ? null
+        : await ui.spin("Revoking the old key...", () =>
+            revokeKey(old.api_key),
+          );
+
+    this.respond({
+      status: "signed_in",
+      ...accountOutput(account),
+      old_key_revoked: revoked,
+    });
+
+    if (revoked === false) {
+      ui.warning(
+        "The old key could not be revoked, so it still works. Delete it in the app, under Settings > API Keys.",
+      );
+    }
 
     if (apiKeyFromEnvironment() !== null) {
       ui.warning(

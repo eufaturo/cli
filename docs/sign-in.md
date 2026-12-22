@@ -55,7 +55,7 @@ Once approved, it answers `200`, one time only:
 
 ## `DELETE /cli/api-key`
 
-Authenticated with the key itself, which it deletes, even when the plan no longer includes API access. Answers `204`. `eufaturo auth:logout` calls it; if it fails, the CLI still forgets the key and tells the person to delete it in the app.
+Authenticated with the key itself, which it deletes, even when the plan no longer includes API access. Answers `204`. `eufaturo auth:logout` calls it; if it fails, the CLI still forgets the key and tells the person to delete it in the app. `eufaturo auth` also calls it with the key a new sign-in to the same company replaces, once the new one is stored.
 
 ## The approval page
 

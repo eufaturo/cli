@@ -132,6 +132,8 @@ Commands that delete, or that issue something for good, need `--force` when ther
 | `127` | Unknown command                                     |
 | `130` | Interrupted                                         |
 
+A change that gets no answer is sent again safely, without being made twice. If there is still no answer, the error's `code` is `outcome_unknown`: check whether it went through before running the command again.
+
 ### Agent Skills
 
 The `skills:install` command teaches Claude Code, Cursor, Junie, GitHub Copilot and other coding agents to use the CLI:

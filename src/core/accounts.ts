@@ -1,8 +1,10 @@
 import type { Account, ConfigStore } from "./config-store.js";
 import { authRequired, EufaturoError } from "./errors.js";
-import { API_KEY_ENV_VAR } from "./settings.js";
+import { API_KEY_ENV_VAR, apiKeyFromEnvironment } from "./settings.js";
 
-export const environmentLabel = ({ environment }: Account): string =>
+export const environmentLabel = ({
+  environment,
+}: Pick<Account, "environment">): string =>
   environment === "live" ? "Production" : "Sandbox";
 
 export const accountOutput = (account: Account) => ({
@@ -64,4 +66,25 @@ export function currentAccount(store: ConfigStore, wanted?: string): Account {
   }
 
   return account;
+}
+
+/** Where a change is about to happen, as a person would say it. */
+export function whereabouts(store: ConfigStore, wanted?: string): string {
+  const key = apiKeyFromEnvironment();
+
+  if (key === null) {
+    const account = currentAccount(store, wanted);
+
+    return `\`${account.company.name}\` (${environmentLabel(account)})`;
+  }
+
+  // The API doesn't say whose key it is, but the key itself says which environment.
+  const environment = /^ek_(live|test)_/.exec(key)?.[1] as
+    | Account["environment"]
+    | undefined;
+  const company = `the company of \`${API_KEY_ENV_VAR}\``;
+
+  return environment === undefined
+    ? company
+    : `${company} (${environmentLabel({ environment })})`;
 }

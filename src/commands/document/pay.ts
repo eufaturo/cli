@@ -62,9 +62,10 @@ export default class DocumentPay extends DocumentCommand {
     );
     const sequence = await this.sequence(ui, api, flags["sequence-id"]);
 
-    await this.confirmDestructive(
+    await this.confirmPermanent(
       ui,
-      `Issue a receipt for ${(amount / 100).toFixed(2)} ${currencyOf(document)} on ${documentName(document).toLowerCase()} \`${document.id}\`? This can't be undone.`,
+      `Issue a receipt for ${(amount / 100).toFixed(2)} ${currencyOf(document)} on ${documentName(document).toLowerCase()} \`${document.id}\``,
+      flags,
     );
 
     const receipt = await ui.spin("Issuing receipt...", () =>

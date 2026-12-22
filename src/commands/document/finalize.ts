@@ -54,9 +54,10 @@ export default class DocumentFinalize extends DocumentCommand {
     const api = this.records(ui, flags.company);
     const draft = await this.document(ui, api, args.document);
 
-    await this.confirmDestructive(
+    await this.confirmPermanent(
       ui,
-      `Finalize ${documentName(draft).toLowerCase()} \`${draft.id}\` for ${textOf(draft.total)}? This can't be undone.`,
+      `Finalize ${documentName(draft).toLowerCase()} \`${draft.id}\` for ${textOf(draft.total)}`,
+      flags,
     );
 
     const given = flags as Record<string, unknown>;

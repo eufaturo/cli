@@ -42,9 +42,10 @@ export default class DocumentCancel extends DocumentCommand {
       });
 
       if (!confirmed) {
-        await this.confirmDestructive(
+        await this.confirmPermanent(
           ui,
-          `Cancel ${documentName(before).toLowerCase()} \`${before.id}\`? This can't be undone.`,
+          `Cancel ${documentName(before).toLowerCase()} \`${before.id}\``,
+          flags,
         );
         confirmed = true;
       }

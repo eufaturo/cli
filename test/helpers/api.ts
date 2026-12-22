@@ -12,6 +12,8 @@ export type Answer = {
   status?: number;
   body?: unknown;
   headers?: Record<string, string>;
+  /** Hangs up without answering, once the request has arrived. */
+  drop?: boolean;
 };
 
 export type Received = {
@@ -19,6 +21,7 @@ export type Received = {
   query: Record<string, string>;
   body: unknown;
   authorization: string | undefined;
+  idempotencyKey: string | undefined;
 };
 
 export type FakeApi = { url: string; received: Received[] };
@@ -44,7 +47,14 @@ export async function fakeApi(
       query: Object.fromEntries(url.searchParams),
       body: await bodyOf(request),
       authorization: request.headers.authorization,
+      idempotencyKey: request.headers["idempotency-key"]?.toString(),
     });
+
+    if (answer.drop === true) {
+      request.socket.destroy();
+
+      return;
+    }
 
     response.writeHead(answer.status ?? 200, {
       "Content-Type": "application/json",

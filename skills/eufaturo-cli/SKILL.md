@@ -26,7 +26,7 @@ Never pass `--force` to them unless the user asked for that action on that docum
 
 ## Output
 
-You get JSON without asking for it. Pick fields with `--fields=id,name,total.formatted`. Errors are one line of JSON on stderr with a `code`, and `errors` names each refused field. Exit code 4 means signed out, 5 means a value was refused.
+You get JSON without asking for it. Pick fields with `--fields=id,name,total.formatted`. Errors are one line of JSON on stderr with a `code`, and `errors` names each refused field. Exit code 4 means signed out, 5 means a value was refused. On `outcome_unknown`, the change may have gone through: look for it before running the command again.
 
 Records are found by ID or by name: `eufaturo customer:get "Ana Silva"`. A name two records share is refused with their IDs.
 

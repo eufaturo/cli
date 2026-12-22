@@ -12,7 +12,8 @@ export type ErrorCode =
   | "download_not_ready"
   | "validation_failed"
   | "unreadable_response"
-  | "connection_failed";
+  | "connection_failed"
+  | "outcome_unknown";
 
 export class EufaturoError extends CliError<ErrorCode> {
   override name = "EufaturoError";
