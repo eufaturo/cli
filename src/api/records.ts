@@ -65,6 +65,19 @@ export class RecordsApi {
     return this.record(body);
   }
 
+  /** Rows that are not records, such as a product's stock in each place. */
+  async rows(path: string): Promise<Record<string, unknown>[]> {
+    const { data: body } = await this.send("get", path, {
+      params: { query: {} },
+    });
+
+    if (!Array.isArray(body?.data)) {
+      throw unreadable(200);
+    }
+
+    return body.data;
+  }
+
   async create(path: string, body: unknown): Promise<FlatRecord> {
     return this.write("post", path, body);
   }

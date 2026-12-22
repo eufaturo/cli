@@ -29,6 +29,12 @@ export const detectAgents = (project: boolean): Agent[] =>
     existsSync(join(baseOf(project), AGENTS[agent].folder)),
   );
 
+const pathFor = (agent: Agent, project: boolean): string =>
+  join(baseOf(project), AGENTS[agent].folder, "skills", SKILL, "SKILL.md");
+
+export const agentsWithSkill = (project: boolean): Agent[] =>
+  AGENT_NAMES.filter((agent) => existsSync(pathFor(agent, project)));
+
 export type Installed = {
   agent: Agent;
   path: string;
@@ -56,13 +62,7 @@ export function installSkill(
   agent: Agent,
   { project, force }: { project: boolean; force: boolean },
 ): Installed {
-  const path = join(
-    baseOf(project),
-    AGENTS[agent].folder,
-    "skills",
-    SKILL,
-    "SKILL.md",
-  );
+  const path = pathFor(agent, project);
   const skill = sealed(readFileSync(SOURCE, "utf8"));
   const exists = existsSync(path);
 

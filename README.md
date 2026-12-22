@@ -62,7 +62,20 @@ Once it is issued, `document:pay` records a payment and issues its receipt, and 
 | `payment-method`, `payment-condition`, `price-group`, `shipping-method` | `list`, `get`, `create`, `update`, `delete`, `restore`                                                                                  |
 | `brand`, `category`, `supplier`, `vehicle`, `warehouse`                 | `list`, `get`, `create`, `update`, `delete`, `restore`                                                                                  |
 | `currency`, `tax`, `unit`                                               | `list`, `get`                                                                                                                           |
-| `stock`                                                                 | `list`                                                                                                                                  |
+| `stock`                                                                 | `list`, `balance`, `add`, `transfer`, `adjust`                                                                                          |
+
+### Managing Stock
+
+The `stock:balance` command shows how much of a product is in each warehouse and store. To change it, add what arrived, transfer between two places, or set what you counted:
+
+```sh
+eufaturo stock:balance "My Product"
+eufaturo stock:add "My Product" --location-id="My Warehouse" --quantity=10
+eufaturo stock:transfer "My Product" --from-location-id="My Warehouse" --to-location-id="My Store" --quantity=4
+eufaturo stock:adjust "My Product" --location-id="My Warehouse" --counted-quantity=6
+```
+
+For a product with variants, choose one with `--variant`, by its name or SKU. A store where the product has never had stock can only be named by its ID.
 
 ### Working With Several Companies
 
@@ -87,6 +100,16 @@ The `completions` command installs completions for your shell:
 ```sh
 eufaturo completions
 ```
+
+### Updating
+
+The `self-update` command installs the latest version with the package manager you installed the CLI with, and updates the [agent skills](#agent-skills) you have installed:
+
+```sh
+eufaturo self-update
+```
+
+At a terminal, the CLI looks for a newer version once a day and tells you when there is one. It never does so in CI, in scripts or under a coding agent.
 
 ## CI and Coding Agents
 
@@ -142,7 +165,7 @@ The `skills:install` command teaches Claude Code, Cursor, Junie, GitHub Copilot 
 eufaturo skills:install
 ```
 
-Run it again after updating the CLI to update the skill. A copy you have changed is kept unless you pass `--force`.
+The `self-update` command updates them too. If you update the CLI another way, run `eufaturo skills:install --update`. A copy you have changed is kept unless you pass `--force`.
 
 ## Contributing
 

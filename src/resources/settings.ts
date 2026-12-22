@@ -1,4 +1,4 @@
-import { textOf, words } from "../core/records.js";
+import { type FlatRecord, recordIn, textOf, words } from "../core/records.js";
 import type { Field, Resource } from "../core/resource.js";
 
 const name = (what: string): Field => ({
@@ -300,6 +300,9 @@ export const vehicles: Resource = {
   ],
 };
 
+const inAddress = (warehouse: FlatRecord, key: string): string =>
+  textOf(recordIn(warehouse, "address")?.[key]);
+
 export const warehouses: Resource = {
   topic: "warehouse",
   path: "/v1/warehouses",
@@ -311,42 +314,46 @@ export const warehouses: Resource = {
     row: (warehouse) => [
       warehouse.id,
       textOf(warehouse.name),
-      textOf(warehouse.city),
-      textOf(warehouse.country),
+      inAddress(warehouse, "city"),
+      inAddress(warehouse, "country"),
     ],
   },
   details: (warehouse) => [
     { label: "Name", value: textOf(warehouse.name), suffix: warehouse.id },
-    { label: "Address", value: textOf(warehouse.address) },
-    { label: "Postal code", value: textOf(warehouse.postal_code) },
-    { label: "City", value: textOf(warehouse.city) },
-    { label: "Country", value: textOf(warehouse.country) },
+    { label: "Address", value: inAddress(warehouse, "address_line1") },
+    { label: "Postal code", value: inAddress(warehouse, "postal_code") },
+    { label: "City", value: inAddress(warehouse, "city") },
+    { label: "Country", value: inAddress(warehouse, "country") },
     { label: "Email", value: textOf(warehouse.email) },
-    { label: "Phone", value: textOf(warehouse.phone) },
+    { label: "Phone", value: inAddress(warehouse, "phone") },
     ...timestamps(warehouse),
   ],
   fields: [
     name("warehouse"),
     {
       key: "address",
+      current: (warehouse) => inAddress(warehouse, "address_line1"),
       label: "Address",
       description: "The street address",
       required: true,
     },
     {
       key: "postal_code",
+      current: (warehouse) => inAddress(warehouse, "postal_code"),
       label: "Postal code",
       description: "The postal code",
       required: true,
     },
     {
       key: "city",
+      current: (warehouse) => inAddress(warehouse, "city"),
       label: "City",
       description: "The city or town",
       required: true,
     },
     {
       key: "country",
+      current: (warehouse) => inAddress(warehouse, "country"),
       label: "Country",
       description: "The country, as a two-letter code",
       required: true,
@@ -359,6 +366,7 @@ export const warehouses: Resource = {
     },
     {
       key: "phone",
+      current: (warehouse) => inAddress(warehouse, "phone"),
       label: "Phone",
       description: "The phone number, with its country code",
     },
@@ -418,6 +426,9 @@ export const currencies: Resource = {
   ],
 };
 
+const percent = (value: unknown): string =>
+  typeof value === "number" ? `${value}%` : "";
+
 export const taxes: Resource = {
   topic: "tax",
   path: "/v1/taxes",
@@ -427,11 +438,12 @@ export const taxes: Resource = {
   name: (tax) => textOf(tax.name),
   alsoKnownAs: (tax) => [textOf(tax.tax_code)],
   columns: {
-    headers: ["ID", "Name", "Code", "Country", "Active"],
+    headers: ["ID", "Name", "Code", "Rate", "Country", "Active"],
     row: (tax) => [
       tax.id,
       textOf(tax.name),
       textOf(tax.tax_code),
+      percent(tax.value),
       textOf(tax.country_code),
       textOf(tax.is_active),
     ],
@@ -439,6 +451,7 @@ export const taxes: Resource = {
   details: (tax) => [
     { label: "Name", value: textOf(tax.name), suffix: tax.id },
     { label: "Code", value: textOf(tax.tax_code) },
+    { label: "Rate", value: percent(tax.value) },
     { label: "Country", value: textOf(tax.country_code) },
     { label: "Active", value: textOf(tax.is_active) },
   ],

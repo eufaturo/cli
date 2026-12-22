@@ -7,7 +7,7 @@ import { EufaturoError } from "./errors.js";
 import type { FlatRecord } from "./records.js";
 import { type Resource, sentence } from "./resource.js";
 
-const looksLikeId = ({ numbered }: Resource, wanted: string): boolean =>
+export const looksLikeId = ({ numbered }: Resource, wanted: string): boolean =>
   (numbered === true ? /^\d+$/ : /^[0-9a-hjkmnp-tv-z]{26}$/i).test(wanted);
 
 export const pathOf = (path: string, id: string): string =>

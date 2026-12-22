@@ -85,7 +85,7 @@
                 "description": "Manage products"
             },
             "stock": {
-                "description": "See stock movements"
+                "description": "See and change a product's stock"
             },
             "document": {
                 "description": "Create, issue and download documents"

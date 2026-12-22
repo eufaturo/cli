@@ -149,6 +149,7 @@ Human output is a timeline: one block after another down a rail. It reads well b
 
 - Commands extend `EufaturoCommand` (`src/core/command.ts`), not `BaseCommand`. `this.connect(ui, flags.company)` gives the typed API client for the chosen company.
 - Records are described in `src/resources`, and `src/commands/resource` makes their list, get, create, update, delete and restore commands from that. Add a field or a resource there, not a command file. `test/resources.test.ts` checks them against the generated API types.
+- `src/core/updates.ts` only looks at npm once `private` is gone from `package.json`: until the name is ours there, anyone could publish under it.
 - `docs/sign-in.md` is the contract with the app for browser sign-in. Change it together with `src/api/sign-in.ts`.
 - `src/api/schema.ts` is generated from the published API spec: run `pnpm api:generate`, never edit it. The spec itself is not committed: it is kept in `.cache`, and `pnpm verify` pulls it again once a day.
 - Tests run against a local HTTP server (`test/helpers/api.ts`) with a home folder of their own.

@@ -4,6 +4,7 @@ import {
   AGENT_NAMES,
   AGENTS,
   type Agent,
+  agentsWithSkill,
   detectAgents,
   installSkill,
 } from "../../core/agent-skills.js";
@@ -28,16 +29,22 @@ export default class SkillsInstall extends BaseCommand {
     project: Flags.boolean({
       description: "Install in this folder, not for every project",
     }),
+    update: Flags.boolean({
+      description: "Only update the skills already installed",
+      exclusive: ["agent"],
+    }),
     force: Flags.boolean({ description: "Replace a skill that was changed" }),
   };
 
   async run(): Promise<void> {
     const { flags } = await this.parse(SkillsInstall);
     const ui = this.open("Install Agent Skills", flags);
-    const found = detectAgents(flags.project);
+    const found = flags.update
+      ? agentsWithSkill(flags.project)
+      : detectAgents(flags.project);
     let agents = flags.agent ?? found;
 
-    if (flags.agent === undefined && this.isInteractive) {
+    if (flags.agent === undefined && !flags.update && this.isInteractive) {
       agents = (await ui.multiselect({
         label: "Agents",
         options: AGENT_NAMES.map((agent) => ({
@@ -49,7 +56,7 @@ export default class SkillsInstall extends BaseCommand {
       })) as Agent[];
     }
 
-    if (agents.length === 0) {
+    if (agents.length === 0 && !flags.update) {
       throw new EufaturoError(
         "No coding agents found. Say which with `--agent`.",
         { code: "invalid_input", exitCode: 2 },
@@ -61,6 +68,10 @@ export default class SkillsInstall extends BaseCommand {
     );
 
     this.respond(skills);
+
+    if (skills.length === 0) {
+      ui.info("No agent skills are installed.");
+    }
 
     for (const { agent, path, status } of skills) {
       const { label } = AGENTS[agent];

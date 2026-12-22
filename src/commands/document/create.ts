@@ -13,6 +13,7 @@ import { EufaturoError } from "../../core/errors.js";
 import {
   apiDate,
   cents,
+  complaint,
   dataFlag,
   decimal,
   jsonObject,
@@ -211,15 +212,3 @@ function customerBody(customer: FlatRecord): Record<string, unknown> {
     language: customer.language,
   };
 }
-
-const complaint =
-  (parse: (raw: string) => unknown) =>
-  (raw: string): string | undefined => {
-    try {
-      parse(raw);
-
-      return undefined;
-    } catch (error) {
-      return (error as Error).message.replaceAll("`", "");
-    }
-  };

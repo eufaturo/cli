@@ -51,6 +51,17 @@ A line without a `product_id` is a note with no amounts. Taxes go by code: `IVA_
 
 The sequence, payment method and price group default to the company's own. Choose the type with `--type`, such as `quote`, `proforma` or `invoice_receipt`.
 
+## Stock
+
+```sh
+eufaturo stock:balance "Mug"
+eufaturo stock:add "Mug" --location-id="Lisbon" --quantity=10
+eufaturo stock:transfer "Mug" --from-location-id="Lisbon" --to-location-id="Porto" --quantity=4
+eufaturo stock:adjust "Mug" --location-id="Lisbon" --counted-quantity=6
+```
+
+`stock:adjust` replaces the stock in that place with the number counted, so give it the total and not the difference. A product with more than one variant needs `--variant`, by name or SKU: `eufaturo product:get "Mug" --fields=variants` lists them.
+
 ## Correct an issued document
 
 An issued document is never edited. Draft a note, then finalize it:

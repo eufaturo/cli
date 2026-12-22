@@ -7,6 +7,8 @@ import { currentAccount } from "./accounts.js";
 import { ConfigStore } from "./config-store.js";
 import { authRequired, EufaturoError } from "./errors.js";
 import { API_KEY_ENV_VAR, apiKeyFromEnvironment } from "./settings.js";
+import { updateNotice } from "./update-notice.js";
+import { releaseOf } from "./updates.js";
 
 export const companyFlag = {
   company: Flags.string({
@@ -22,6 +24,22 @@ export abstract class EufaturoCommand extends BaseCommand {
     this.configStore ??= new ConfigStore();
 
     return this.configStore;
+  }
+
+  /** The only place a newer version is mentioned: to a person at a terminal, under the title. */
+  override open(...[title, flags]: Parameters<BaseCommand["open"]>): Ui {
+    const ui = super.open(title, flags);
+    const release = this.isInteractive ? releaseOf(this.config) : null;
+    const newer =
+      release === null ? null : updateNotice(this.config.cacheDir, release);
+
+    if (newer !== null) {
+      ui.info(
+        `Version \`${newer}\` is available. Run \`${this.config.bin} self-update\` to update.`,
+      );
+    }
+
+    return ui;
   }
 
   protected connect(ui: Ui, company?: string): ApiClient {

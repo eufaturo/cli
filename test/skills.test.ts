@@ -58,6 +58,20 @@ test("installs for the agents it finds, and keeps a changed skill", async (t) =>
   }
 
   assert.equal(await status("--force"), "updated");
+
+  // Only agents that have the skill, not every one on the computer.
+  mkdirSync(join(folder, ".cursor"));
+  writeFileSync(file, sealed("What an earlier version said.\n"));
+
+  const { json } = await runCommand(SkillsInstall, ["--update"]);
+
+  assert.deepEqual(
+    (json as { agent: string; status: string }[]).map(({ agent, status }) => [
+      agent,
+      status,
+    ]),
+    [["claude", "updated"]],
+  );
   assert.equal(readFileSync(file, "utf8"), sealed(skill));
 });
 

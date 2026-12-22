@@ -1,6 +1,27 @@
-import { recordIn, recordsIn, textOf, words } from "../core/records.js";
+import {
+  type FlatRecord,
+  recordIn,
+  recordsIn,
+  textOf,
+  words,
+} from "../core/records.js";
 import type { Resource } from "../core/resource.js";
 import { taxes, timestamps, units } from "./settings.js";
+
+/** `Red / M (TS-R-M)`. A product without options has one variant, which says nothing of its own. */
+const variantsOf = (product: FlatRecord): string => {
+  const variants = recordsIn(product, "variants");
+
+  return variants.length < 2
+    ? ""
+    : variants
+        .map((variant) => {
+          const sku = textOf(variant.sku);
+
+          return `${textOf(variant.name)}${sku === "" ? "" : ` (${sku})`}`;
+        })
+        .join("\n");
+};
 
 const names = (records: ReturnType<typeof recordsIn>) =>
   records.map(textOf).join(", ");
@@ -29,12 +50,13 @@ export const products: Resource = {
     { label: "Status", value: words(product.status) },
     { label: "Unit", value: textOf(product.unit) },
     { label: "Description", value: textOf(product.description) },
+    { label: "Variants", value: variantsOf(product) },
     { label: "Brands", value: names(recordsIn(product, "brands")) },
     { label: "Categories", value: names(recordsIn(product, "categories")) },
     { label: "Suppliers", value: names(recordsIn(product, "suppliers")) },
     ...timestamps(product),
   ],
-  include: ["unit", "brands", "categories", "suppliers"],
+  include: ["unit", "variants", "brands", "categories", "suppliers"],
   fields: [
     {
       key: "name",

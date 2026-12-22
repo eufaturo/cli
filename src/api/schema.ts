@@ -1339,8 +1339,11 @@ export interface components {
             }[];
         };
         Brand: {
-            /** @example  */
-            type: string;
+            /**
+             * @example brands
+             * @constant
+             */
+            type: "brands";
             /** @example 1 */
             id: string;
             attributes: {
@@ -1356,7 +1359,6 @@ export interface components {
         };
         BrandCollection: {
             data: components["schemas"]["Brand"][];
-            included?: Record<string, never>[];
             meta?: {
                 page?: {
                     currentPage?: number;
@@ -1374,10 +1376,8 @@ export interface components {
         };
         BrandResponse: {
             data: components["schemas"]["Brand"];
-            included?: Record<string, never>[];
         };
         Deleted: {
-            /** @example  */
             type: string;
             /** @example 1 */
             id: string;
@@ -1392,8 +1392,10 @@ export interface components {
                 [key: string]: unknown;
             };
         };
+        DeletedResponse: {
+            data: components["schemas"]["Deleted"];
+        };
         Restored: {
-            /** @example  */
             type: string;
             /** @example 1 */
             id: string;
@@ -1410,11 +1412,13 @@ export interface components {
         };
         RestoredResponse: {
             data: components["schemas"]["Restored"];
-            included?: Record<string, never>[];
         };
         Category: {
-            /** @example  */
-            type: string;
+            /**
+             * @example categories
+             * @constant
+             */
+            type: "categories";
             /** @example 1 */
             id: string;
             attributes: {
@@ -1430,7 +1434,6 @@ export interface components {
         };
         CategoryCollection: {
             data: components["schemas"]["Category"][];
-            included?: Record<string, never>[];
             meta?: {
                 page?: {
                     currentPage?: number;
@@ -1448,11 +1451,13 @@ export interface components {
         };
         CategoryResponse: {
             data: components["schemas"]["Category"];
-            included?: Record<string, never>[];
         };
         Customer: {
-            /** @example customers */
-            type: string;
+            /**
+             * @example customers
+             * @constant
+             */
+            type: "customers";
             /** @example 1 */
             id: string;
             attributes: {
@@ -1460,23 +1465,32 @@ export interface components {
             };
             relationships?: {
                 priceGroup?: {
-                    data?: {
-                        /** @example  */
-                        type: string;
+                    data: {
+                        /**
+                         * @example price_groups
+                         * @constant
+                         */
+                        type: "price_groups";
                         id: string;
                     } | null;
                 };
                 currency?: {
-                    data?: {
-                        /** @example  */
-                        type: string;
+                    data: {
+                        /**
+                         * @example currencies
+                         * @constant
+                         */
+                        type: "currencies";
                         id: string;
                     } | null;
                 };
                 paymentMethod?: {
-                    data?: {
-                        /** @example  */
-                        type: string;
+                    data: {
+                        /**
+                         * @example payment_methods
+                         * @constant
+                         */
+                        type: "payment_methods";
                         id: string;
                     } | null;
                 };
@@ -1488,9 +1502,66 @@ export interface components {
                 [key: string]: unknown;
             };
         };
+        PriceGroup: {
+            /**
+             * @example price_groups
+             * @constant
+             */
+            type: "price_groups";
+            /** @example 1 */
+            id: string;
+            attributes: {
+                [key: string]: unknown;
+            };
+            relationships?: Record<string, never>;
+            links?: {
+                [key: string]: string;
+            };
+            meta?: {
+                [key: string]: unknown;
+            };
+        };
+        Currency: {
+            /**
+             * @example currencies
+             * @constant
+             */
+            type: "currencies";
+            /** @example 1 */
+            id: string;
+            attributes: {
+                [key: string]: unknown;
+            };
+            relationships?: Record<string, never>;
+            links?: {
+                [key: string]: string;
+            };
+            meta?: {
+                [key: string]: unknown;
+            };
+        };
+        PaymentMethod: {
+            /**
+             * @example payment_methods
+             * @constant
+             */
+            type: "payment_methods";
+            /** @example 1 */
+            id: string;
+            attributes: {
+                [key: string]: unknown;
+            };
+            relationships?: Record<string, never>;
+            links?: {
+                [key: string]: string;
+            };
+            meta?: {
+                [key: string]: unknown;
+            };
+        };
         CustomerCollection: {
             data: components["schemas"]["Customer"][];
-            included?: Record<string, never>[];
+            included?: (components["schemas"]["PriceGroup"] | components["schemas"]["Currency"] | components["schemas"]["PaymentMethod"])[];
             meta?: {
                 page?: {
                     currentPage?: number;
@@ -1508,11 +1579,14 @@ export interface components {
         };
         CustomerResponse: {
             data: components["schemas"]["Customer"];
-            included?: Record<string, never>[];
+            included?: (components["schemas"]["PriceGroup"] | components["schemas"]["Currency"] | components["schemas"]["PaymentMethod"])[];
         };
         Address: {
-            /** @example  */
-            type: string;
+            /**
+             * @example addresses
+             * @constant
+             */
+            type: "addresses";
             /** @example 1 */
             id: string;
             attributes: {
@@ -1528,7 +1602,6 @@ export interface components {
         };
         AddressCollection: {
             data: components["schemas"]["Address"][];
-            included?: Record<string, never>[];
             meta?: {
                 page?: {
                     currentPage?: number;
@@ -1546,27 +1619,9 @@ export interface components {
         };
         AddressResponse: {
             data: components["schemas"]["Address"];
-            included?: Record<string, never>[];
-        };
-        Currency: {
-            /** @example  */
-            type: string;
-            /** @example 1 */
-            id: string;
-            attributes: {
-                [key: string]: unknown;
-            };
-            relationships?: Record<string, never>;
-            links?: {
-                [key: string]: string;
-            };
-            meta?: {
-                [key: string]: unknown;
-            };
         };
         CurrencyCollection: {
             data: components["schemas"]["Currency"][];
-            included?: Record<string, never>[];
             meta?: {
                 page?: {
                     currentPage?: number;
@@ -1584,11 +1639,13 @@ export interface components {
         };
         CurrencyResponse: {
             data: components["schemas"]["Currency"];
-            included?: Record<string, never>[];
         };
         Document: {
-            /** @example  */
-            type: string;
+            /**
+             * @example documents
+             * @constant
+             */
+            type: "documents";
             /** @example 1 */
             id: string;
             attributes: {
@@ -1596,44 +1653,62 @@ export interface components {
             };
             relationships?: {
                 counterparty?: {
-                    data?: {
-                        /** @example  */
-                        type: string;
+                    data: {
+                        /**
+                         * @example document_counterparty
+                         * @constant
+                         */
+                        type: "document_counterparty";
                         id: string;
                     } | null;
                 };
                 lines?: {
-                    data?: {
-                        /** @example  */
-                        type: string;
+                    data: {
+                        /**
+                         * @example document_lines
+                         * @constant
+                         */
+                        type: "document_lines";
                         id: string;
-                    } | null;
+                    }[];
                 };
                 taxes?: {
-                    data?: {
-                        /** @example  */
-                        type: string;
+                    data: {
+                        /**
+                         * @example document_taxes
+                         * @constant
+                         */
+                        type: "document_taxes";
                         id: string;
-                    } | null;
+                    }[];
                 };
                 sequence?: {
-                    data?: {
-                        /** @example  */
-                        type: string;
+                    data: {
+                        /**
+                         * @example sequences
+                         * @constant
+                         */
+                        type: "sequences";
                         id: string;
                     } | null;
                 };
                 documentPayments?: {
-                    data?: {
-                        /** @example  */
-                        type: string;
+                    data: {
+                        /**
+                         * @example document_payments
+                         * @constant
+                         */
+                        type: "document_payments";
                         id: string;
-                    } | null;
+                    }[];
                 };
                 shippingMethod?: {
-                    data?: {
-                        /** @example  */
-                        type: string;
+                    data: {
+                        /**
+                         * @example shipping_methods
+                         * @constant
+                         */
+                        type: "shipping_methods";
                         id: string;
                     } | null;
                 };
@@ -1645,9 +1720,267 @@ export interface components {
                 [key: string]: unknown;
             };
         };
+        DocumentCounterparty: {
+            /**
+             * @example document_counterparty
+             * @constant
+             */
+            type: "document_counterparty";
+            /** @example 1 */
+            id: string;
+            attributes: {
+                [key: string]: unknown;
+            };
+            relationships?: {
+                party?: {
+                    data: {
+                        type: string;
+                        id: string;
+                    } | null;
+                };
+                currency?: {
+                    data: {
+                        /**
+                         * @example currencies
+                         * @constant
+                         */
+                        type: "currencies";
+                        id: string;
+                    } | null;
+                };
+                paymentMethod?: {
+                    data: {
+                        /**
+                         * @example payment_methods
+                         * @constant
+                         */
+                        type: "payment_methods";
+                        id: string;
+                    } | null;
+                };
+                priceGroup?: {
+                    data: {
+                        /**
+                         * @example price_groups
+                         * @constant
+                         */
+                        type: "price_groups";
+                        id: string;
+                    } | null;
+                };
+            };
+            links?: {
+                [key: string]: string;
+            };
+            meta?: {
+                [key: string]: unknown;
+            };
+        };
+        DocumentLine: {
+            /**
+             * @example document_lines
+             * @constant
+             */
+            type: "document_lines";
+            /** @example 1 */
+            id: string;
+            attributes: {
+                [key: string]: unknown;
+            };
+            relationships?: {
+                tax?: {
+                    data: {
+                        /**
+                         * @example taxes
+                         * @constant
+                         */
+                        type: "taxes";
+                        id: string;
+                    } | null;
+                };
+            };
+            links?: {
+                [key: string]: string;
+            };
+            meta?: {
+                [key: string]: unknown;
+            };
+        };
+        DocumentTax: {
+            /**
+             * @example document_taxes
+             * @constant
+             */
+            type: "document_taxes";
+            /** @example 1 */
+            id: string;
+            attributes: {
+                [key: string]: unknown;
+            };
+            relationships?: Record<string, never>;
+            links?: {
+                [key: string]: string;
+            };
+            meta?: {
+                [key: string]: unknown;
+            };
+        };
+        Sequence: {
+            /**
+             * @example sequences
+             * @constant
+             */
+            type: "sequences";
+            /** @example 1 */
+            id: string;
+            attributes: {
+                [key: string]: unknown;
+            };
+            relationships?: {
+                cashVatSequence?: {
+                    data: {
+                        /**
+                         * @example sequences
+                         * @constant
+                         */
+                        type: "sequences";
+                        id: string;
+                    } | null;
+                };
+                mainSequence?: {
+                    data: {
+                        /**
+                         * @example sequences
+                         * @constant
+                         */
+                        type: "sequences";
+                        id: string;
+                    } | null;
+                };
+            };
+            links?: {
+                [key: string]: string;
+            };
+            meta?: {
+                [key: string]: unknown;
+            };
+        };
+        DocumentPayment: {
+            /**
+             * @example document_payments
+             * @constant
+             */
+            type: "document_payments";
+            /** @example 1 */
+            id: string;
+            attributes: {
+                [key: string]: unknown;
+            };
+            relationships?: {
+                paymentMethod?: {
+                    data: {
+                        /**
+                         * @example payment_methods
+                         * @constant
+                         */
+                        type: "payment_methods";
+                        id: string;
+                    } | null;
+                };
+            };
+            links?: {
+                [key: string]: string;
+            };
+            meta?: {
+                [key: string]: unknown;
+            };
+        };
+        ShippingMethod: {
+            /**
+             * @example shipping_methods
+             * @constant
+             */
+            type: "shipping_methods";
+            /** @example 1 */
+            id: string;
+            attributes: {
+                [key: string]: unknown;
+            };
+            relationships?: Record<string, never>;
+            links?: {
+                [key: string]: string;
+            };
+            meta?: {
+                [key: string]: unknown;
+            };
+        };
+        DocumentParty: {
+            type: string;
+            /** @example 1 */
+            id: string;
+            attributes: {
+                [key: string]: unknown;
+            };
+            relationships?: Record<string, never>;
+            links?: {
+                [key: string]: string;
+            };
+            meta?: {
+                [key: string]: unknown;
+            };
+        };
+        Tax: {
+            /**
+             * @example taxes
+             * @constant
+             */
+            type: "taxes";
+            /** @example 1 */
+            id: string;
+            attributes: {
+                [key: string]: unknown;
+            };
+            relationships?: {
+                taxRegion?: {
+                    data: {
+                        /**
+                         * @example tax_regions
+                         * @constant
+                         */
+                        type: "tax_regions";
+                        id: string;
+                    } | null;
+                };
+            };
+            links?: {
+                [key: string]: string;
+            };
+            meta?: {
+                [key: string]: unknown;
+            };
+        };
+        TaxRegion: {
+            /**
+             * @example tax_regions
+             * @constant
+             */
+            type: "tax_regions";
+            /** @example 1 */
+            id: string;
+            attributes: {
+                [key: string]: unknown;
+            };
+            relationships?: Record<string, never>;
+            links?: {
+                [key: string]: string;
+            };
+            meta?: {
+                [key: string]: unknown;
+            };
+        };
         DocumentCollection: {
             data: components["schemas"]["Document"][];
-            included?: Record<string, never>[];
+            included?: (components["schemas"]["DocumentCounterparty"] | components["schemas"]["DocumentLine"] | components["schemas"]["DocumentTax"] | components["schemas"]["Sequence"] | components["schemas"]["DocumentPayment"] | components["schemas"]["ShippingMethod"])[];
             meta?: {
                 page?: {
                     currentPage?: number;
@@ -1665,11 +1998,14 @@ export interface components {
         };
         DocumentResponse: {
             data: components["schemas"]["Document"];
-            included?: Record<string, never>[];
+            included?: (components["schemas"]["DocumentCounterparty"] | components["schemas"]["DocumentLine"] | components["schemas"]["DocumentTax"] | components["schemas"]["Sequence"] | components["schemas"]["DocumentPayment"] | components["schemas"]["ShippingMethod"])[];
         };
         PaymentCondition: {
-            /** @example  */
-            type: string;
+            /**
+             * @example payment_conditions
+             * @constant
+             */
+            type: "payment_conditions";
             /** @example 1 */
             id: string;
             attributes: {
@@ -1685,7 +2021,6 @@ export interface components {
         };
         PaymentConditionCollection: {
             data: components["schemas"]["PaymentCondition"][];
-            included?: Record<string, never>[];
             meta?: {
                 page?: {
                     currentPage?: number;
@@ -1703,27 +2038,9 @@ export interface components {
         };
         PaymentConditionResponse: {
             data: components["schemas"]["PaymentCondition"];
-            included?: Record<string, never>[];
-        };
-        PaymentMethod: {
-            /** @example  */
-            type: string;
-            /** @example 1 */
-            id: string;
-            attributes: {
-                [key: string]: unknown;
-            };
-            relationships?: Record<string, never>;
-            links?: {
-                [key: string]: string;
-            };
-            meta?: {
-                [key: string]: unknown;
-            };
         };
         PaymentMethodCollection: {
             data: components["schemas"]["PaymentMethod"][];
-            included?: Record<string, never>[];
             meta?: {
                 page?: {
                     currentPage?: number;
@@ -1741,27 +2058,9 @@ export interface components {
         };
         PaymentMethodResponse: {
             data: components["schemas"]["PaymentMethod"];
-            included?: Record<string, never>[];
-        };
-        PriceGroup: {
-            /** @example  */
-            type: string;
-            /** @example 1 */
-            id: string;
-            attributes: {
-                [key: string]: unknown;
-            };
-            relationships?: Record<string, never>;
-            links?: {
-                [key: string]: string;
-            };
-            meta?: {
-                [key: string]: unknown;
-            };
         };
         PriceGroupCollection: {
             data: components["schemas"]["PriceGroup"][];
-            included?: Record<string, never>[];
             meta?: {
                 page?: {
                     currentPage?: number;
@@ -1779,11 +2078,13 @@ export interface components {
         };
         PriceGroupResponse: {
             data: components["schemas"]["PriceGroup"];
-            included?: Record<string, never>[];
         };
         Product: {
-            /** @example  */
-            type: string;
+            /**
+             * @example products
+             * @constant
+             */
+            type: "products";
             /** @example 1 */
             id: string;
             attributes: {
@@ -1791,32 +2092,54 @@ export interface components {
             };
             relationships?: {
                 unit?: {
-                    data?: {
-                        /** @example  */
-                        type: string;
+                    data: {
+                        /**
+                         * @example units
+                         * @constant
+                         */
+                        type: "units";
                         id: string;
                     } | null;
                 };
                 brands?: {
-                    data?: {
-                        /** @example  */
-                        type: string;
+                    data: {
+                        /**
+                         * @example brands
+                         * @constant
+                         */
+                        type: "brands";
                         id: string;
-                    } | null;
+                    }[];
                 };
                 categories?: {
-                    data?: {
-                        /** @example  */
-                        type: string;
+                    data: {
+                        /**
+                         * @example categories
+                         * @constant
+                         */
+                        type: "categories";
                         id: string;
-                    } | null;
+                    }[];
                 };
                 suppliers?: {
-                    data?: {
-                        /** @example suppliers */
-                        type: string;
+                    data: {
+                        /**
+                         * @example suppliers
+                         * @constant
+                         */
+                        type: "suppliers";
                         id: string;
-                    } | null;
+                    }[];
+                };
+                variants?: {
+                    data: {
+                        /**
+                         * @example product_variants
+                         * @constant
+                         */
+                        type: "product_variants";
+                        id: string;
+                    }[];
                 };
             };
             links?: {
@@ -1826,9 +2149,66 @@ export interface components {
                 [key: string]: unknown;
             };
         };
+        Unit: {
+            /**
+             * @example units
+             * @constant
+             */
+            type: "units";
+            /** @example 1 */
+            id: string;
+            attributes: {
+                [key: string]: unknown;
+            };
+            relationships?: Record<string, never>;
+            links?: {
+                [key: string]: string;
+            };
+            meta?: {
+                [key: string]: unknown;
+            };
+        };
+        ProductSupplier: {
+            /**
+             * @example suppliers
+             * @constant
+             */
+            type: "suppliers";
+            /** @example 1 */
+            id: string;
+            attributes: {
+                [key: string]: unknown;
+            };
+            relationships?: Record<string, never>;
+            links?: {
+                [key: string]: string;
+            };
+            meta?: {
+                [key: string]: unknown;
+            };
+        };
+        ProductVariant: {
+            /**
+             * @example product_variants
+             * @constant
+             */
+            type: "product_variants";
+            /** @example 1 */
+            id: string;
+            attributes: {
+                [key: string]: unknown;
+            };
+            relationships?: Record<string, never>;
+            links?: {
+                [key: string]: string;
+            };
+            meta?: {
+                [key: string]: unknown;
+            };
+        };
         ProductCollection: {
             data: components["schemas"]["Product"][];
-            included?: Record<string, never>[];
+            included?: (components["schemas"]["Unit"] | components["schemas"]["Brand"] | components["schemas"]["Category"] | components["schemas"]["ProductSupplier"] | components["schemas"]["ProductVariant"])[];
             meta?: {
                 page?: {
                     currentPage?: number;
@@ -1846,10 +2226,9 @@ export interface components {
         };
         ProductResponse: {
             data: components["schemas"]["Product"];
-            included?: Record<string, never>[];
+            included?: (components["schemas"]["Unit"] | components["schemas"]["Brand"] | components["schemas"]["Category"] | components["schemas"]["ProductSupplier"] | components["schemas"]["ProductVariant"])[];
         };
         Archived: {
-            /** @example  */
             type: string;
             /** @example 1 */
             id: string;
@@ -1866,11 +2245,13 @@ export interface components {
         };
         ArchivedResponse: {
             data: components["schemas"]["Archived"];
-            included?: Record<string, never>[];
         };
         Stock: {
-            /** @example  */
-            type: string;
+            /**
+             * @example stocks
+             * @constant
+             */
+            type: "stocks";
             /** @example 1 */
             id: string;
             attributes: {
@@ -1878,9 +2259,12 @@ export interface components {
             };
             relationships?: {
                 location?: {
-                    data?: {
-                        /** @example  */
-                        type: string;
+                    data: {
+                        /**
+                         * @example locations
+                         * @constant
+                         */
+                        type: "locations";
                         id: string;
                     } | null;
                 };
@@ -1892,9 +2276,28 @@ export interface components {
                 [key: string]: unknown;
             };
         };
+        Location: {
+            /**
+             * @example locations
+             * @constant
+             */
+            type: "locations";
+            /** @example 1 */
+            id: string;
+            attributes: {
+                [key: string]: unknown;
+            };
+            relationships?: Record<string, never>;
+            links?: {
+                [key: string]: string;
+            };
+            meta?: {
+                [key: string]: unknown;
+            };
+        };
         StockCollection: {
             data: components["schemas"]["Stock"][];
-            included?: Record<string, never>[];
+            included?: components["schemas"]["Location"][];
             meta?: {
                 page?: {
                     currentPage?: number;
@@ -1912,11 +2315,14 @@ export interface components {
         };
         StockResponse: {
             data: components["schemas"]["Stock"];
-            included?: Record<string, never>[];
+            included?: components["schemas"]["Location"][];
         };
         RecurringInvoice: {
-            /** @example  */
-            type: string;
+            /**
+             * @example recurring_invoices
+             * @constant
+             */
+            type: "recurring_invoices";
             /** @example 1 */
             id: string;
             attributes: {
@@ -1924,18 +2330,24 @@ export interface components {
             };
             relationships?: {
                 template?: {
-                    data?: {
-                        /** @example  */
-                        type: string;
+                    data: {
+                        /**
+                         * @example documents
+                         * @constant
+                         */
+                        type: "documents";
                         id: string;
                     } | null;
                 };
                 documents?: {
-                    data?: {
-                        /** @example  */
-                        type: string;
+                    data: {
+                        /**
+                         * @example documents
+                         * @constant
+                         */
+                        type: "documents";
                         id: string;
-                    } | null;
+                    }[];
                 };
             };
             links?: {
@@ -1947,7 +2359,7 @@ export interface components {
         };
         RecurringInvoiceCollection: {
             data: components["schemas"]["RecurringInvoice"][];
-            included?: Record<string, never>[];
+            included?: components["schemas"]["Document"][];
             meta?: {
                 page?: {
                     currentPage?: number;
@@ -1965,42 +2377,11 @@ export interface components {
         };
         RecurringInvoiceResponse: {
             data: components["schemas"]["RecurringInvoice"];
-            included?: Record<string, never>[];
-        };
-        Sequence: {
-            /** @example  */
-            type: string;
-            /** @example 1 */
-            id: string;
-            attributes: {
-                [key: string]: unknown;
-            };
-            relationships?: {
-                cashVatSequence?: {
-                    data?: {
-                        /** @example  */
-                        type: string;
-                        id: string;
-                    } | null;
-                };
-                mainSequence?: {
-                    data?: {
-                        /** @example  */
-                        type: string;
-                        id: string;
-                    } | null;
-                };
-            };
-            links?: {
-                [key: string]: string;
-            };
-            meta?: {
-                [key: string]: unknown;
-            };
+            included?: components["schemas"]["Document"][];
         };
         SequenceCollection: {
             data: components["schemas"]["Sequence"][];
-            included?: Record<string, never>[];
+            included?: components["schemas"]["Sequence"][];
             meta?: {
                 page?: {
                     currentPage?: number;
@@ -2018,27 +2399,10 @@ export interface components {
         };
         SequenceResponse: {
             data: components["schemas"]["Sequence"];
-            included?: Record<string, never>[];
-        };
-        ShippingMethod: {
-            /** @example  */
-            type: string;
-            /** @example 1 */
-            id: string;
-            attributes: {
-                [key: string]: unknown;
-            };
-            relationships?: Record<string, never>;
-            links?: {
-                [key: string]: string;
-            };
-            meta?: {
-                [key: string]: unknown;
-            };
+            included?: components["schemas"]["Sequence"][];
         };
         ShippingMethodCollection: {
             data: components["schemas"]["ShippingMethod"][];
-            included?: Record<string, never>[];
             meta?: {
                 page?: {
                     currentPage?: number;
@@ -2056,11 +2420,13 @@ export interface components {
         };
         ShippingMethodResponse: {
             data: components["schemas"]["ShippingMethod"];
-            included?: Record<string, never>[];
         };
         Supplier: {
-            /** @example  */
-            type: string;
+            /**
+             * @example suppliers
+             * @constant
+             */
+            type: "suppliers";
             /** @example 1 */
             id: string;
             attributes: {
@@ -2076,7 +2442,6 @@ export interface components {
         };
         SupplierCollection: {
             data: components["schemas"]["Supplier"][];
-            included?: Record<string, never>[];
             meta?: {
                 page?: {
                     currentPage?: number;
@@ -2094,35 +2459,10 @@ export interface components {
         };
         SupplierResponse: {
             data: components["schemas"]["Supplier"];
-            included?: Record<string, never>[];
-        };
-        Tax: {
-            /** @example  */
-            type: string;
-            /** @example 1 */
-            id: string;
-            attributes: {
-                [key: string]: unknown;
-            };
-            relationships?: {
-                taxRegion?: {
-                    data?: {
-                        /** @example  */
-                        type: string;
-                        id: string;
-                    } | null;
-                };
-            };
-            links?: {
-                [key: string]: string;
-            };
-            meta?: {
-                [key: string]: unknown;
-            };
         };
         TaxCollection: {
             data: components["schemas"]["Tax"][];
-            included?: Record<string, never>[];
+            included?: components["schemas"]["TaxRegion"][];
             meta?: {
                 page?: {
                     currentPage?: number;
@@ -2140,27 +2480,10 @@ export interface components {
         };
         TaxResponse: {
             data: components["schemas"]["Tax"];
-            included?: Record<string, never>[];
-        };
-        Unit: {
-            /** @example  */
-            type: string;
-            /** @example 1 */
-            id: string;
-            attributes: {
-                [key: string]: unknown;
-            };
-            relationships?: Record<string, never>;
-            links?: {
-                [key: string]: string;
-            };
-            meta?: {
-                [key: string]: unknown;
-            };
+            included?: components["schemas"]["TaxRegion"][];
         };
         UnitCollection: {
             data: components["schemas"]["Unit"][];
-            included?: Record<string, never>[];
             meta?: {
                 page?: {
                     currentPage?: number;
@@ -2178,11 +2501,13 @@ export interface components {
         };
         UnitResponse: {
             data: components["schemas"]["Unit"];
-            included?: Record<string, never>[];
         };
         Vehicle: {
-            /** @example  */
-            type: string;
+            /**
+             * @example vehicles
+             * @constant
+             */
+            type: "vehicles";
             /** @example 1 */
             id: string;
             attributes: {
@@ -2198,7 +2523,6 @@ export interface components {
         };
         VehicleCollection: {
             data: components["schemas"]["Vehicle"][];
-            included?: Record<string, never>[];
             meta?: {
                 page?: {
                     currentPage?: number;
@@ -2216,27 +2540,9 @@ export interface components {
         };
         VehicleResponse: {
             data: components["schemas"]["Vehicle"];
-            included?: Record<string, never>[];
-        };
-        Location: {
-            /** @example  */
-            type: string;
-            /** @example 1 */
-            id: string;
-            attributes: {
-                [key: string]: unknown;
-            };
-            relationships?: Record<string, never>;
-            links?: {
-                [key: string]: string;
-            };
-            meta?: {
-                [key: string]: unknown;
-            };
         };
         LocationCollection: {
             data: components["schemas"]["Location"][];
-            included?: Record<string, never>[];
             meta?: {
                 page?: {
                     currentPage?: number;
@@ -2254,12 +2560,20 @@ export interface components {
         };
         LocationResponse: {
             data: components["schemas"]["Location"];
-            included?: Record<string, never>[];
         };
     };
     responses: {
         /** @description Unauthorized */
         UnauthorizedException: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/vnd.api+json": components["schemas"]["JsonApiError"];
+            };
+        };
+        /** @description Not allowed */
+        AuthorizationException: {
             headers: {
                 [name: string]: unknown;
             };
@@ -2319,6 +2633,8 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
         };
     };
     "api.v1.brand.create": {
@@ -2341,7 +2657,7 @@ export interface operations {
         };
         responses: {
             /** @description `Brand` */
-            201: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -2350,6 +2666,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
             422: components["responses"]["ValidationException"];
         };
@@ -2376,6 +2693,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
         };
     };
@@ -2391,14 +2709,17 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Resource deleted */
-            204: {
+            /** @description `Deleted` */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/vnd.api+json": components["schemas"]["DeletedResponse"];
+                };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
         };
     };
@@ -2434,6 +2755,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
             422: components["responses"]["ValidationException"];
         };
@@ -2451,7 +2773,7 @@ export interface operations {
         requestBody?: never;
         responses: {
             /** @description `Restored` */
-            201: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -2460,6 +2782,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
             422: components["responses"]["ValidationException"];
         };
@@ -2490,6 +2813,8 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
         };
     };
     "api.v1.category.create": {
@@ -2518,7 +2843,7 @@ export interface operations {
         };
         responses: {
             /** @description `Category` */
-            201: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -2527,6 +2852,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
             422: components["responses"]["ValidationException"];
         };
@@ -2553,6 +2879,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
         };
     };
@@ -2568,14 +2895,17 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Resource deleted */
-            204: {
+            /** @description `Deleted` */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/vnd.api+json": components["schemas"]["DeletedResponse"];
+                };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
         };
     };
@@ -2617,6 +2947,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
             422: components["responses"]["ValidationException"];
         };
@@ -2634,7 +2965,7 @@ export interface operations {
         requestBody?: never;
         responses: {
             /** @description `Restored` */
-            201: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -2643,6 +2974,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
             422: components["responses"]["ValidationException"];
         };
@@ -2677,6 +3009,8 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
         };
     };
     "api.v1.customer.create": {
@@ -2766,7 +3100,7 @@ export interface operations {
         };
         responses: {
             /** @description `Customer` */
-            201: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -2775,6 +3109,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
             422: components["responses"]["ValidationException"];
         };
@@ -2804,7 +3139,9 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
+            422: components["responses"]["ValidationException"];
         };
     };
     "api.v1.customer.delete": {
@@ -2819,14 +3156,17 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Resource deleted */
-            204: {
+            /** @description `Deleted` */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/vnd.api+json": components["schemas"]["DeletedResponse"];
+                };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
         };
     };
@@ -2929,6 +3269,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
             422: components["responses"]["ValidationException"];
         };
@@ -2946,7 +3287,7 @@ export interface operations {
         requestBody?: never;
         responses: {
             /** @description `Restored` */
-            201: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -2955,6 +3296,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
             422: components["responses"]["ValidationException"];
         };
@@ -2988,6 +3330,9 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["NotFoundHttpException"];
+            422: components["responses"]["ValidationException"];
         };
     };
     "api.v1.customer.address.create": {
@@ -3058,7 +3403,7 @@ export interface operations {
         };
         responses: {
             /** @description `Address` */
-            201: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -3067,6 +3412,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
             422: components["responses"]["ValidationException"];
         };
@@ -3095,6 +3441,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
         };
     };
@@ -3112,14 +3459,17 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Resource deleted */
-            204: {
+            /** @description `Deleted` */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/vnd.api+json": components["schemas"]["DeletedResponse"];
+                };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
         };
     };
@@ -3202,6 +3552,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
             422: components["responses"]["ValidationException"];
         };
@@ -3221,7 +3572,7 @@ export interface operations {
         requestBody?: never;
         responses: {
             /** @description `Restored` */
-            201: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -3230,6 +3581,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
             422: components["responses"]["ValidationException"];
         };
@@ -3260,6 +3612,8 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
         };
     };
     "api.v1.currency.show": {
@@ -3284,6 +3638,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
         };
     };
@@ -3321,6 +3676,8 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
         };
     };
     "api.v1.document.create": {
@@ -3583,7 +3940,7 @@ export interface operations {
         };
         responses: {
             /** @description `Document` */
-            201: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -3592,6 +3949,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
             422: components["responses"]["ValidationException"];
         };
@@ -3621,7 +3979,9 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
+            422: components["responses"]["ValidationException"];
         };
     };
     "api.v1.document.delete": {
@@ -3636,14 +3996,17 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Resource deleted */
-            204: {
+            /** @description `Deleted` */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/vnd.api+json": components["schemas"]["DeletedResponse"];
+                };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
         };
     };
@@ -3914,6 +4277,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
             422: components["responses"]["ValidationException"];
         };
@@ -3938,7 +4302,7 @@ export interface operations {
         };
         responses: {
             /** @description `Document` */
-            201: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -3947,6 +4311,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
             422: components["responses"]["ValidationException"];
         };
@@ -3979,7 +4344,7 @@ export interface operations {
         };
         responses: {
             /** @description `Document` */
-            201: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -3988,6 +4353,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
             422: components["responses"]["ValidationException"];
         };
@@ -4005,7 +4371,7 @@ export interface operations {
         requestBody?: never;
         responses: {
             /** @description `Restored` */
-            201: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -4014,6 +4380,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
             422: components["responses"]["ValidationException"];
         };
@@ -4062,7 +4429,7 @@ export interface operations {
         };
         responses: {
             /** @description `Document` */
-            201: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -4071,6 +4438,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
             422: components["responses"]["ValidationException"];
         };
@@ -4157,7 +4525,7 @@ export interface operations {
         };
         responses: {
             /** @description `Document` */
-            201: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -4166,6 +4534,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
             422: components["responses"]["ValidationException"];
         };
@@ -4252,7 +4621,7 @@ export interface operations {
         };
         responses: {
             /** @description `Document` */
-            201: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -4261,6 +4630,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
             422: components["responses"]["ValidationException"];
         };
@@ -4287,6 +4657,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
         };
     };
@@ -4325,6 +4696,9 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["NotFoundHttpException"];
+            422: components["responses"]["ValidationException"];
         };
     };
     "api.v1.payment-conditions.list": {
@@ -4353,6 +4727,8 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
         };
     };
     "api.v1.payment-condition.create": {
@@ -4385,7 +4761,7 @@ export interface operations {
         };
         responses: {
             /** @description `PaymentCondition` */
-            201: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -4394,6 +4770,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
             422: components["responses"]["ValidationException"];
         };
@@ -4420,6 +4797,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
         };
     };
@@ -4435,14 +4813,17 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Resource deleted */
-            204: {
+            /** @description `Deleted` */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/vnd.api+json": components["schemas"]["DeletedResponse"];
+                };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
         };
     };
@@ -4488,6 +4869,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
             422: components["responses"]["ValidationException"];
         };
@@ -4505,7 +4887,7 @@ export interface operations {
         requestBody?: never;
         responses: {
             /** @description `Restored` */
-            201: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -4514,6 +4896,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
             422: components["responses"]["ValidationException"];
         };
@@ -4544,6 +4927,8 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
         };
     };
     "api.v1.payment-method.create": {
@@ -4587,7 +4972,7 @@ export interface operations {
         };
         responses: {
             /** @description `PaymentMethod` */
-            201: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -4596,6 +4981,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
             422: components["responses"]["ValidationException"];
         };
@@ -4622,6 +5008,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
         };
     };
@@ -4637,14 +5024,17 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Resource deleted */
-            204: {
+            /** @description `Deleted` */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/vnd.api+json": components["schemas"]["DeletedResponse"];
+                };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
         };
     };
@@ -4695,6 +5085,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
             422: components["responses"]["ValidationException"];
         };
@@ -4712,7 +5103,7 @@ export interface operations {
         requestBody?: never;
         responses: {
             /** @description `Restored` */
-            201: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -4721,6 +5112,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
             422: components["responses"]["ValidationException"];
         };
@@ -4751,6 +5143,8 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
         };
     };
     "api.v1.price-group.create": {
@@ -4778,7 +5172,7 @@ export interface operations {
         };
         responses: {
             /** @description `PriceGroup` */
-            201: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -4787,6 +5181,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
             422: components["responses"]["ValidationException"];
         };
@@ -4813,6 +5208,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
         };
     };
@@ -4828,14 +5224,17 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Resource deleted */
-            204: {
+            /** @description `Deleted` */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/vnd.api+json": components["schemas"]["DeletedResponse"];
+                };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
         };
     };
@@ -4876,6 +5275,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
             422: components["responses"]["ValidationException"];
         };
@@ -4893,7 +5293,7 @@ export interface operations {
         requestBody?: never;
         responses: {
             /** @description `Restored` */
-            201: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -4902,6 +5302,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
             422: components["responses"]["ValidationException"];
         };
@@ -4909,7 +5310,7 @@ export interface operations {
     "api.v1.products.list": {
         parameters: {
             query?: {
-                /** @description Include related resources. Comma-separated. Allowed: unit, brands, categories, suppliers */
+                /** @description Include related resources. Comma-separated. Allowed: unit, brands, categories, suppliers, variants */
                 include?: string;
                 /** @description Page number (offset pagination) */
                 "page[number]"?: number;
@@ -4934,6 +5335,8 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
         };
     };
     "api.v1.product.create": {
@@ -5007,7 +5410,7 @@ export interface operations {
         };
         responses: {
             /** @description `Product` */
-            201: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -5016,6 +5419,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
             422: components["responses"]["ValidationException"];
         };
@@ -5023,7 +5427,7 @@ export interface operations {
     "api.v1.product.show": {
         parameters: {
             query?: {
-                /** @description Include related resources. Comma-separated. Allowed: unit, brands, categories, suppliers */
+                /** @description Include related resources. Comma-separated. Allowed: unit, brands, categories, suppliers, variants */
                 include?: string;
             };
             header?: never;
@@ -5045,7 +5449,9 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
+            422: components["responses"]["ValidationException"];
         };
     };
     "api.v1.product.update": {
@@ -5125,6 +5531,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
             422: components["responses"]["ValidationException"];
         };
@@ -5142,7 +5549,7 @@ export interface operations {
         requestBody?: never;
         responses: {
             /** @description `Product` */
-            201: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -5151,6 +5558,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
             422: components["responses"]["ValidationException"];
         };
@@ -5168,7 +5576,7 @@ export interface operations {
         requestBody?: never;
         responses: {
             /** @description `Archived` */
-            201: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -5177,6 +5585,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
             422: components["responses"]["ValidationException"];
         };
@@ -5194,7 +5603,7 @@ export interface operations {
         requestBody?: never;
         responses: {
             /** @description `Archived` */
-            201: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -5203,6 +5612,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
             422: components["responses"]["ValidationException"];
         };
@@ -5238,6 +5648,9 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["NotFoundHttpException"];
+            422: components["responses"]["ValidationException"];
         };
     };
     "api.v1.product.stock.movement.create": {
@@ -5276,7 +5689,7 @@ export interface operations {
         };
         responses: {
             /** @description `Stock` */
-            201: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -5285,6 +5698,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
             422: components["responses"]["ValidationException"];
         };
@@ -5321,7 +5735,7 @@ export interface operations {
         };
         responses: {
             /** @description `Stock` */
-            201: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -5330,6 +5744,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
             422: components["responses"]["ValidationException"];
         };
@@ -5364,7 +5779,7 @@ export interface operations {
         };
         responses: {
             /** @description `Stock` */
-            201: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -5373,6 +5788,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
             422: components["responses"]["ValidationException"];
         };
@@ -5407,6 +5823,8 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
         };
     };
     "api.v1.recurring-invoice.create": {
@@ -5663,7 +6081,7 @@ export interface operations {
         };
         responses: {
             /** @description `RecurringInvoice` */
-            201: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -5672,6 +6090,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
             422: components["responses"]["ValidationException"];
         };
@@ -5701,7 +6120,9 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
+            422: components["responses"]["ValidationException"];
         };
     };
     "api.v1.recurring-invoice.delete": {
@@ -5716,14 +6137,17 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Resource deleted */
-            204: {
+            /** @description `Deleted` */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/vnd.api+json": components["schemas"]["DeletedResponse"];
+                };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
         };
     };
@@ -5993,6 +6417,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
             422: components["responses"]["ValidationException"];
         };
@@ -6010,7 +6435,7 @@ export interface operations {
         requestBody?: never;
         responses: {
             /** @description `RecurringInvoice` */
-            201: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -6019,6 +6444,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
             422: components["responses"]["ValidationException"];
         };
@@ -6036,7 +6462,7 @@ export interface operations {
         requestBody?: never;
         responses: {
             /** @description `RecurringInvoice` */
-            201: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -6045,6 +6471,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
             422: components["responses"]["ValidationException"];
         };
@@ -6062,7 +6489,7 @@ export interface operations {
         requestBody?: never;
         responses: {
             /** @description `RecurringInvoice` */
-            201: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -6071,6 +6498,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
             422: components["responses"]["ValidationException"];
         };
@@ -6088,7 +6516,7 @@ export interface operations {
         requestBody?: never;
         responses: {
             /** @description `RecurringInvoice` */
-            201: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -6097,6 +6525,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
             422: components["responses"]["ValidationException"];
         };
@@ -6131,6 +6560,8 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
         };
     };
     "api.v1.sequence.create": {
@@ -6164,7 +6595,7 @@ export interface operations {
         };
         responses: {
             /** @description `Sequence` */
-            201: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -6173,6 +6604,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
             422: components["responses"]["ValidationException"];
         };
@@ -6202,7 +6634,9 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
+            422: components["responses"]["ValidationException"];
         };
     };
     "api.v1.sequence.delete": {
@@ -6217,14 +6651,17 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Resource deleted */
-            204: {
+            /** @description `Deleted` */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/vnd.api+json": components["schemas"]["DeletedResponse"];
+                };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
         };
     };
@@ -6260,6 +6697,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
             422: components["responses"]["ValidationException"];
         };
@@ -6290,6 +6728,8 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
         };
     };
     "api.v1.shipping-method.create": {
@@ -6412,7 +6852,7 @@ export interface operations {
         };
         responses: {
             /** @description `ShippingMethod` */
-            201: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -6421,6 +6861,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
             422: components["responses"]["ValidationException"];
         };
@@ -6447,6 +6888,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
         };
     };
@@ -6462,14 +6904,17 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Resource deleted */
-            204: {
+            /** @description `Deleted` */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/vnd.api+json": components["schemas"]["DeletedResponse"];
+                };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
         };
     };
@@ -6605,6 +7050,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
             422: components["responses"]["ValidationException"];
         };
@@ -6622,7 +7068,7 @@ export interface operations {
         requestBody?: never;
         responses: {
             /** @description `Restored` */
-            201: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -6631,6 +7077,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
             422: components["responses"]["ValidationException"];
         };
@@ -6663,6 +7110,8 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
         };
     };
     "api.v1.suppliers.list": {
@@ -6691,6 +7140,8 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
         };
     };
     "api.v1.supplier.create": {
@@ -6719,7 +7170,7 @@ export interface operations {
         };
         responses: {
             /** @description `Supplier` */
-            201: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -6728,6 +7179,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
             422: components["responses"]["ValidationException"];
         };
@@ -6754,6 +7206,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
         };
     };
@@ -6769,14 +7222,17 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Resource deleted */
-            204: {
+            /** @description `Deleted` */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/vnd.api+json": components["schemas"]["DeletedResponse"];
+                };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
         };
     };
@@ -6818,6 +7274,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
             422: components["responses"]["ValidationException"];
         };
@@ -6835,7 +7292,7 @@ export interface operations {
         requestBody?: never;
         responses: {
             /** @description `Restored` */
-            201: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -6844,6 +7301,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
             422: components["responses"]["ValidationException"];
         };
@@ -6876,6 +7334,8 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
         };
     };
     "api.v1.tax.show": {
@@ -6903,7 +7363,9 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
+            422: components["responses"]["ValidationException"];
         };
     };
     "api.v1.units.list": {
@@ -6932,6 +7394,8 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
         };
     };
     "api.v1.unit.show": {
@@ -6956,6 +7420,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
         };
     };
@@ -6985,6 +7450,8 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
         };
     };
     "api.v1.vehicle.create": {
@@ -7017,7 +7484,7 @@ export interface operations {
         };
         responses: {
             /** @description `Vehicle` */
-            201: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -7026,6 +7493,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
             422: components["responses"]["ValidationException"];
         };
@@ -7052,6 +7520,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
         };
     };
@@ -7067,14 +7536,17 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Resource deleted */
-            204: {
+            /** @description `Deleted` */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/vnd.api+json": components["schemas"]["DeletedResponse"];
+                };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
         };
     };
@@ -7120,6 +7592,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
             422: components["responses"]["ValidationException"];
         };
@@ -7137,7 +7610,7 @@ export interface operations {
         requestBody?: never;
         responses: {
             /** @description `Restored` */
-            201: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -7146,6 +7619,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
             422: components["responses"]["ValidationException"];
         };
@@ -7176,6 +7650,8 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
         };
     };
     "api.v1.warehouse.create": {
@@ -7229,7 +7705,7 @@ export interface operations {
         };
         responses: {
             /** @description `Location` */
-            201: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -7238,6 +7714,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
             422: components["responses"]["ValidationException"];
         };
@@ -7264,6 +7741,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
         };
     };
@@ -7279,14 +7757,17 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Resource deleted */
-            204: {
+            /** @description `Deleted` */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/vnd.api+json": components["schemas"]["DeletedResponse"];
+                };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
         };
     };
@@ -7353,6 +7834,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
             422: components["responses"]["ValidationException"];
         };
@@ -7370,7 +7852,7 @@ export interface operations {
         requestBody?: never;
         responses: {
             /** @description `Restored` */
-            201: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -7379,6 +7861,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["NotFoundHttpException"];
             422: components["responses"]["ValidationException"];
         };

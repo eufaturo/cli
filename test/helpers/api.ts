@@ -80,7 +80,13 @@ export async function fakeApi(
   delete process.env.EUFATURO_API_KEY;
 
   t.after(() => {
-    process.env = before;
+    // In place: `homedir()` reads the real environment, which a new object would leave behind.
+    for (const key of Object.keys(process.env)) {
+      if (!(key in before)) {
+        delete process.env[key];
+      }
+    }
+    Object.assign(process.env, before);
     server.closeAllConnections();
     server.close();
     rmSync(home, { recursive: true, force: true });

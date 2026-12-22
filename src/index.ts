@@ -20,7 +20,13 @@ import {
   restoreCommand,
   updateCommand,
 } from "./commands/resource/index.js";
+import SelfUpdate from "./commands/self-update.js";
 import SkillsInstall from "./commands/skills/install.js";
+import StockAdd from "./commands/stock/add.js";
+import StockAdjust from "./commands/stock/adjust.js";
+import StockBalance from "./commands/stock/balance.js";
+import StockList from "./commands/stock/list.js";
+import StockTransfer from "./commands/stock/transfer.js";
 import type { Resource } from "./core/resource.js";
 import { customerAddresses, customers } from "./resources/customers.js";
 import { documents, recurringInvoices } from "./resources/documents.js";
@@ -34,7 +40,6 @@ import {
   priceGroups,
   sequences,
   shippingMethods,
-  stockMovements,
   suppliers,
   taxes,
   units,
@@ -68,6 +73,7 @@ export const COMMANDS: Commands = {
   "auth:switch": AuthSwitch,
   completions: Completions,
   "skills:install": SkillsInstall,
+  "self-update": SelfUpdate,
 
   ...restorable(customers),
   "customer:list": listCommand(customers, [
@@ -99,10 +105,11 @@ export const COMMANDS: Commands = {
     description: "Put an archived product back on sale",
     byIdOnly: true,
   }),
-  "stock:list": listCommand(stockMovements, [], {
-    query: { include: "location" },
-    opens: false,
-  }),
+  "stock:list": StockList,
+  "stock:balance": StockBalance,
+  "stock:add": StockAdd,
+  "stock:transfer": StockTransfer,
+  "stock:adjust": StockAdjust,
 
   "document:list": listCommand(
     documents,

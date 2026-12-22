@@ -97,6 +97,19 @@ export function decimal(raw: string): number {
   return Number(raw.replace(",", "."));
 }
 
+/** What a prompt says about an answer `parse` refuses. */
+export const complaint =
+  (parse: (raw: string) => unknown) =>
+  (raw: string): string | undefined => {
+    try {
+      parse(raw);
+
+      return undefined;
+    } catch (error) {
+      return (error as Error).message.replaceAll("`", "");
+    }
+  };
+
 export function integer(raw: string): number {
   if (!/^\d+$/.test(raw)) {
     throw invalid(`\`${raw}\` is not a whole number.`);

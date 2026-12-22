@@ -84,6 +84,11 @@ function flattenValue(value: unknown): unknown {
     return value.attributes;
   }
 
+  // A record held inside another's attributes, such as a warehouse's address.
+  if (typeof value.type === "string" && isObject(value.attributes)) {
+    return flatten(value);
+  }
+
   return Object.fromEntries(
     Object.entries(value).map(([key, inner]) => [key, flattenValue(inner)]),
   );
