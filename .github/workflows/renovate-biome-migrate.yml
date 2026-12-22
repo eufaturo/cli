@@ -1,0 +1,15 @@
+name: Renovate Biome migrate
+
+# Renovate's Biome bumps come with the biome.json changes `biome migrate` makes,
+# through the shared workflow in bluebeetlept/renovate-config.
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize]
+
+jobs:
+  migrate:
+    if: github.event.pull_request.user.login == 'renovate[bot]' && startsWith(github.head_ref, 'renovate/biomejs-biome')
+    uses: bluebeetlept/renovate-config/.github/workflows/biome-migrate.yml@main
+    secrets:
+      BOT_TOKEN: ${{ secrets.BLUEBEETLE_BOT_RENOVATE_PR_TOKEN }}

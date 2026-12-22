@@ -1,0 +1,17 @@
+name: Do not Merge
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+jobs:
+  do-not-merge:
+    name: Do not Merge
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 1
+    permissions: {}
+    steps:
+      - if: contains(github.event.pull_request.labels.*.name, 'do not merge')
+        run: |
+          echo "Pull Request labelled as do not merge"
+          exit 1

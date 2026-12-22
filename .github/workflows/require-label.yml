@@ -1,0 +1,30 @@
+name: Require Labels
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+jobs:
+  require_labels:
+    name: Label Check
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 5
+    permissions:
+      pull-requests: read
+    steps:
+      - uses: mheap/github-action-required-labels@v5.6.0
+        with:
+          mode: exactly
+          count: 1
+          labels: |
+            changelog:.*
+            skip-changelog
+          use_regex: true
+          add_comment: true
+          message: >
+            ❌ This pull request must have **exactly one** label from the following:
+
+            - `changelog:*` (e.g. `changelog:added`, `changelog:fixed`, `changelog:dependencies`, etc.)
+            - `skip-changelog` (to omit the PR from release notes)
+
+            Please update the labels and re-run the check.

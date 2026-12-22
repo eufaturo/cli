@@ -1,0 +1,25 @@
+name: Setup
+description: Set up pnpm and Node with the dependency install shared by every CI job.
+
+inputs:
+  node-version:
+    description: The Node version, when it isn't the one in .nvmrc.
+    default: ""
+
+runs:
+  using: composite
+
+  steps:
+    - name: Set up pnpm
+      uses: pnpm/action-setup@v6.1.1
+
+    - name: Set up Node
+      uses: actions/setup-node@v7.2.0
+      with:
+        node-version: ${{ inputs.node-version }}
+        node-version-file: ${{ inputs.node-version == '' && '.nvmrc' || '' }}
+        cache: pnpm
+
+    - name: Install dependencies
+      run: pnpm install --frozen-lockfile
+      shell: bash

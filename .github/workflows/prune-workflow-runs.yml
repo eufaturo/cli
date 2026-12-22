@@ -1,0 +1,51 @@
+name: Prune old workflow runs
+
+permissions:
+  actions: write
+
+on:
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "Number of days to keep workflow runs"
+        required: true
+        default: "30"
+  schedule:
+    - cron: "0 0 1 * *"
+
+jobs:
+  prune_runs:
+    name: Prune old workflow runs
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+
+    steps:
+      - name: Count total workflow runs (for visibility)
+        id: count_runs
+        run: |
+          echo "Fetching total workflow runs..."
+          total_runs=$(gh api repos/${{ github.repository }}/actions/runs -q '.total_count')
+          echo "Total workflow runs in repo: $total_runs"
+          echo "total_runs=$total_runs" >> $GITHUB_OUTPUT
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+      - name: Delete old workflow runs
+        id: delete
+        uses: Mattraks/delete-workflow-runs@v2.1.1
+        with:
+          token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          retain_days: ${{ github.event.inputs.days || 30 }}
+          keep_minimum_runs: 6
+
+      - name: Write summary
+        run: |
+          {
+            echo "## Workflow Runs Pruning Summary"
+            echo ""
+            echo "| Metric   | Count |"
+            echo "|----------|-------|"
+            echo "| Total    | ${{ steps.count_runs.outputs.total_runs }} |"
+            echo "| Deleted  | ${{ steps.delete.outputs.deleted_runs }} |"
+            echo "| Retained | ${{ steps.delete.outputs.retained_runs }} |"
+          } >> $GITHUB_STEP_SUMMARY
