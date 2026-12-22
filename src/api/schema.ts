@@ -1879,7 +1879,9 @@ export interface components {
                 email: string | null;
                 website: string | null;
                 phone: {
-                    phoneNumber: string | null;
+                    country_code: string;
+                    number: string;
+                    formatted: string;
                 } | null;
                 /** @enum {string|null} */
                 language: "en" | "pt" | null;
@@ -2483,7 +2485,7 @@ export interface components {
                 [key: string]: unknown;
             };
         };
-        ProductSupplier: {
+        Supplier: {
             /**
              * @example suppliers
              * @constant
@@ -2493,6 +2495,8 @@ export interface components {
             id: string;
             attributes: {
                 name: string;
+                /** @enum {string} */
+                language: "en" | "pt";
                 created_at: components["schemas"]["Date"];
                 updated_at: components["schemas"]["Date"];
                 deleted_at: components["schemas"]["Date"] | null;
@@ -2534,7 +2538,7 @@ export interface components {
         };
         ProductCollection: {
             data: components["schemas"]["Product"][];
-            included?: (components["schemas"]["Unit"] | components["schemas"]["Brand"] | components["schemas"]["Category"] | components["schemas"]["ProductSupplier"] | components["schemas"]["ProductVariant"])[];
+            included?: (components["schemas"]["Unit"] | components["schemas"]["Brand"] | components["schemas"]["Category"] | components["schemas"]["Supplier"] | components["schemas"]["ProductVariant"])[];
             meta?: {
                 page?: {
                     currentPage?: number;
@@ -2552,7 +2556,7 @@ export interface components {
         };
         ProductResponse: {
             data: components["schemas"]["Product"];
-            included?: (components["schemas"]["Unit"] | components["schemas"]["Brand"] | components["schemas"]["Category"] | components["schemas"]["ProductSupplier"] | components["schemas"]["ProductVariant"])[];
+            included?: (components["schemas"]["Unit"] | components["schemas"]["Brand"] | components["schemas"]["Category"] | components["schemas"]["Supplier"] | components["schemas"]["ProductVariant"])[];
         };
         Archived: {
             type: string;
@@ -2664,6 +2668,10 @@ export interface components {
         };
         StockResponse: {
             data: components["schemas"]["Stock"];
+            included?: components["schemas"]["Location"][];
+        };
+        StockNullableResponse: {
+            data: components["schemas"]["Stock"] | null;
             included?: components["schemas"]["Location"][];
         };
         RecurringInvoice: {
@@ -2787,28 +2795,6 @@ export interface components {
         };
         ShippingMethodResponse: {
             data: components["schemas"]["ShippingMethod"];
-        };
-        Supplier: {
-            /**
-             * @example suppliers
-             * @constant
-             */
-            type: "suppliers";
-            /** @example 1 */
-            id: string;
-            attributes: {
-                name: string;
-                created_at: components["schemas"]["Date"];
-                updated_at: components["schemas"]["Date"];
-                deleted_at: components["schemas"]["Date"] | null;
-            };
-            relationships?: Record<string, never>;
-            links?: {
-                [key: string]: string;
-            };
-            meta?: {
-                [key: string]: unknown;
-            };
         };
         SupplierCollection: {
             data: components["schemas"]["Supplier"][];
@@ -6194,7 +6180,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/vnd.api+json": components["schemas"]["StockResponse"];
+                    "application/vnd.api+json": components["schemas"]["StockNullableResponse"];
                 };
             };
             401: components["responses"]["UnauthorizedException"];
