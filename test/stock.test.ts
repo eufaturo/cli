@@ -22,7 +22,15 @@ const movement = {
   },
 };
 
-async function shop(t: TestContext, ...variants: ReturnType<typeof variant>[]) {
+type Variant = ReturnType<typeof variant>;
+
+const shop = (t: TestContext, ...variants: Variant[]) => shopWith(t, variants);
+
+async function shopWith(
+  t: TestContext,
+  variants: Variant[],
+  adjusted: object = movement,
+) {
   const product = {
     type: "products",
     id: PRODUCT,
@@ -66,7 +74,7 @@ async function shop(t: TestContext, ...variants: ReturnType<typeof variant>[]) {
     [`GET ${stock}/movements`]: page(movement.body.data),
     [`POST ${stock}/movements`]: movement,
     [`POST ${stock}/movements/transfer`]: movement,
-    [`POST ${stock}/movements/adjust`]: movement,
+    [`POST ${stock}/movements/adjust`]: adjusted,
   });
 
   new ConfigStore().save(account("c1", "Padaria"));
@@ -130,6 +138,22 @@ test("adds, removes, moves and sets the stock of a product with one variant", as
     "POST /movements/adjust",
     { location_id: SHOP, counted_quantity: 0 },
   ]);
+});
+
+test("a count that matches the stock changes nothing, and is no error", async (t) => {
+  await shopWith(t, [variant(SMALL, "Default", "MUG")], {
+    body: { data: null },
+  });
+
+  const argv = ["Mug", `--location-id=${SHOP}`, "--counted-quantity=7.5"];
+  const run = await runCommand(command("stock:adjust"), argv);
+
+  assert.equal(run.exitCode, 0, run.stderr);
+  assert.equal(run.json, null);
+
+  const shown = await renderCommand(command("stock:adjust"), argv);
+
+  assert.match(shown.output, /Stock of `Mug` at `Shop` was already 7\.5\./);
 });
 
 test("asks a person for what is missing", async (t) => {

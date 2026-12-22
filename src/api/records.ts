@@ -93,7 +93,7 @@ export class RecordsApi {
       body,
     });
 
-    return data?.data === undefined ? undefined : this.record(data);
+    return data?.data == null ? undefined : this.record(data);
   }
 
   async delete(path: string): Promise<void> {

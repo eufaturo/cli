@@ -453,12 +453,12 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                /** @description The Document ID */
+                /** @description The Document */
                 document: string;
             };
             cookie?: never;
         };
-        /** Get Document */
+        /** Get Document Download */
         get: operations["api.v1.document.download"];
         put?: never;
         post?: never;
@@ -761,6 +761,26 @@ export interface paths {
         put?: never;
         /** Create Archived */
         post: operations["api.v1.product.unarchive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/products/{variant}/stock/balance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The Variant */
+                variant: string;
+            };
+            cookie?: never;
+        };
+        /** Get Stock Balance */
+        get: operations["api.v1.product.stock.balance"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1347,7 +1367,32 @@ export interface components {
             /** @example 1 */
             id: string;
             attributes: {
+                name: string;
+                created_at: components["schemas"]["Date"];
+                updated_at: components["schemas"]["Date"];
+                deleted_at: components["schemas"]["Date"] | null;
+            };
+            relationships?: Record<string, never>;
+            links?: {
+                [key: string]: string;
+            };
+            meta?: {
                 [key: string]: unknown;
+            };
+        };
+        Date: {
+            /**
+             * @example dates
+             * @constant
+             */
+            type: "dates";
+            /** @example 1 */
+            id: string;
+            attributes: {
+                human: string;
+                string: string;
+                local: string;
+                timestamp: number;
             };
             relationships?: Record<string, never>;
             links?: {
@@ -1382,7 +1427,7 @@ export interface components {
             /** @example 1 */
             id: string;
             attributes: {
-                [key: string]: unknown;
+                deleted: boolean;
             };
             relationships?: Record<string, never>;
             links?: {
@@ -1400,7 +1445,7 @@ export interface components {
             /** @example 1 */
             id: string;
             attributes: {
-                [key: string]: unknown;
+                restored: boolean;
             };
             relationships?: Record<string, never>;
             links?: {
@@ -1422,7 +1467,12 @@ export interface components {
             /** @example 1 */
             id: string;
             attributes: {
-                [key: string]: unknown;
+                name: string;
+                /** @enum {string} */
+                sorting_type: "date_added_asc" | "date_added_desc" | "name_asc" | "name_desc" | "custom";
+                created_at: components["schemas"]["Date"];
+                updated_at: components["schemas"]["Date"];
+                deleted_at: components["schemas"]["Date"] | null;
             };
             relationships?: Record<string, never>;
             links?: {
@@ -1461,7 +1511,30 @@ export interface components {
             /** @example 1 */
             id: string;
             attributes: {
-                [key: string]: unknown;
+                name: string;
+                vat_number: {
+                    country: string;
+                    number: string;
+                } | null;
+                is_final_consumer: boolean;
+                email: string | null;
+                website: string | null;
+                phone: {
+                    country_code: string;
+                    number: string;
+                    formatted: string;
+                } | null;
+                notes: string | null;
+                /** @enum {string} */
+                payment_days: "immediately" | "fifteen_days" | "thirty_days" | "forty_five_days" | "sixty_days" | "ninety_days";
+                /** @enum {string} */
+                number_of_copies: "original" | "in_duplicate" | "in_triplicate" | "in_quadruplicate";
+                /** @enum {string} */
+                language: "en" | "pt";
+                observations: string | null;
+                created_at: components["schemas"]["Date"];
+                updated_at: components["schemas"]["Date"];
+                deleted_at: components["schemas"]["Date"] | null;
             };
             relationships?: {
                 priceGroup?: {
@@ -1511,7 +1584,12 @@ export interface components {
             /** @example 1 */
             id: string;
             attributes: {
-                [key: string]: unknown;
+                name: string;
+                sort: number;
+                is_default: boolean;
+                created_at: components["schemas"]["Date"];
+                updated_at: components["schemas"]["Date"];
+                deleted_at: components["schemas"]["Date"] | null;
             };
             relationships?: Record<string, never>;
             links?: {
@@ -1530,7 +1608,14 @@ export interface components {
             /** @example 1 */
             id: string;
             attributes: {
-                [key: string]: unknown;
+                is_active: boolean;
+                iso_code: string;
+                name: string;
+                symbol: string;
+                decimal_places: number;
+                rate: number | null;
+                created_at: components["schemas"]["Date"];
+                updated_at: components["schemas"]["Date"];
             };
             relationships?: Record<string, never>;
             links?: {
@@ -1549,7 +1634,15 @@ export interface components {
             /** @example 1 */
             id: string;
             attributes: {
-                [key: string]: unknown;
+                is_active: boolean;
+                is_default: boolean;
+                /** @enum {string} */
+                type: "cash" | "card" | "cheque" | "bank_transfer" | "multibanco" | "mb_way" | "other";
+                name: string;
+                settings: Record<string, never>;
+                created_at: components["schemas"]["Date"];
+                updated_at: components["schemas"]["Date"];
+                deleted_at: components["schemas"]["Date"] | null;
             };
             relationships?: Record<string, never>;
             links?: {
@@ -1590,7 +1683,16 @@ export interface components {
             /** @example 1 */
             id: string;
             attributes: {
-                [key: string]: unknown;
+                display_name: string | null;
+                address_line1: string | null;
+                address_line2: string | null;
+                postal_code: string | null;
+                country: string | null;
+                district: string | null;
+                city: string | null;
+                phone: string | null;
+                notes: string | null;
+                is_default: boolean;
             };
             relationships?: Record<string, never>;
             links?: {
@@ -1649,7 +1751,47 @@ export interface components {
             /** @example 1 */
             id: string;
             attributes: {
-                [key: string]: unknown;
+                id: string;
+                /** @enum {string} */
+                type: "invoice" | "simplified_invoice" | "invoice_receipt" | "credit_note" | "debit_note" | "proforma" | "quote" | "order" | "transport" | "shipping" | "devolution" | "consignment" | "own_assets" | "receipt" | "cash_vat_receipt";
+                /** @enum {string} */
+                status: "draft" | "final" | "settled" | "cancelled" | "deleted";
+                date: components["schemas"]["Date"];
+                due_date: components["schemas"]["Date"];
+                supply_date: components["schemas"]["Date"] | null;
+                document_number: number | null;
+                sequence_number: string;
+                sequence_number_inverted: string;
+                /** @enum {string|null} */
+                recovered_from: "manual" | "duplicate" | null;
+                recovered_document_type: string | null;
+                recovered_series: string | null;
+                recovered_number: string | null;
+                recovered_reference: string | null;
+                discount: number;
+                currency_code: string;
+                reference_currency_code: string | null;
+                exchange_rate: number | null;
+                reference: string | null;
+                commitment_number: string | null;
+                order_reference: string | null;
+                contract_reference: string | null;
+                observations: string | null;
+                subtotal: components["schemas"]["Money"];
+                discount_total: components["schemas"]["Money"];
+                tax_total: components["schemas"]["Money"];
+                total_without_tax: components["schemas"]["Money"];
+                retention_total: components["schemas"]["Money"];
+                total: components["schemas"]["Money"];
+                total_due: components["schemas"]["Money"];
+                total_paid: components["schemas"]["Money"];
+                shipping_price: components["schemas"]["Money"] | null;
+                shipping_price_edited: boolean;
+                created_at: components["schemas"]["Date"];
+                updated_at: components["schemas"]["Date"];
+                finalized_at: components["schemas"]["Date"] | null;
+                paid_at: components["schemas"]["Date"] | null;
+                cancelled_at: components["schemas"]["Date"] | null;
             };
             relationships?: {
                 counterparty?: {
@@ -1729,7 +1871,23 @@ export interface components {
             /** @example 1 */
             id: string;
             attributes: {
-                [key: string]: unknown;
+                name: string | null;
+                vat_number: {
+                    country: string;
+                    number: string;
+                } | null;
+                email: string | null;
+                website: string | null;
+                phone: {
+                    phoneNumber: string | null;
+                } | null;
+                /** @enum {string|null} */
+                language: "en" | "pt" | null;
+                /** @enum {string|null} */
+                payment_days: "immediately" | "fifteen_days" | "thirty_days" | "forty_five_days" | "sixty_days" | "ninety_days" | null;
+                /** @enum {string|null} */
+                number_of_copies: "original" | "in_duplicate" | "in_triplicate" | "in_quadruplicate" | null;
+                observations: string | null;
             };
             relationships?: {
                 party?: {
@@ -1785,7 +1943,30 @@ export interface components {
             /** @example 1 */
             id: string;
             attributes: {
-                [key: string]: unknown;
+                /** @enum {string} */
+                line_type: "product" | "note";
+                position: number;
+                is_shipping: boolean;
+                /** @enum {string|null} */
+                type: "product" | "service" | "other" | "tax" | "special_tax" | null;
+                code: string | null;
+                name: string;
+                quantity: number | null;
+                discount: number | null;
+                unit_name: string | null;
+                unit_symbol: string | null;
+                price: components["schemas"]["Money"] | null;
+                subtotal: components["schemas"]["Money"] | null;
+                discount_total: components["schemas"]["Money"] | null;
+                tax_name: string | null;
+                tax_rate: number | null;
+                exemption_code: string | null;
+                exemption_reason: string | null;
+                tax_total: components["schemas"]["Money"] | null;
+                total_without_tax: components["schemas"]["Money"] | null;
+                retention_rate: number | null;
+                retention_amount: components["schemas"]["Money"] | null;
+                total: components["schemas"]["Money"] | null;
             };
             relationships?: {
                 tax?: {
@@ -1815,7 +1996,11 @@ export interface components {
             /** @example 1 */
             id: string;
             attributes: {
-                [key: string]: unknown;
+                name: string;
+                value: number;
+                taxable_amount: number;
+                tax_amount: number;
+                exemption_code: string | null;
             };
             relationships?: Record<string, never>;
             links?: {
@@ -1834,7 +2019,14 @@ export interface components {
             /** @example 1 */
             id: string;
             attributes: {
-                [key: string]: unknown;
+                name: string;
+                /** @enum {string} */
+                kind: "normal" | "recovery";
+                is_default: boolean;
+                is_cash_vat: boolean;
+                created_at: components["schemas"]["Date"];
+                updated_at: components["schemas"]["Date"];
+                deleted_at: components["schemas"]["Date"] | null;
             };
             relationships?: {
                 cashVatSequence?: {
@@ -1874,7 +2066,11 @@ export interface components {
             /** @example 1 */
             id: string;
             attributes: {
-                [key: string]: unknown;
+                id: string;
+                amount: number;
+                payment_method_name: string | null;
+                metadata: Record<string, never> | null;
+                created_at: components["schemas"]["Date"];
             };
             relationships?: {
                 paymentMethod?: {
@@ -1904,7 +2100,71 @@ export interface components {
             /** @example 1 */
             id: string;
             attributes: {
+                is_active: boolean;
+                name: {
+                    [key: string]: string;
+                };
+                description: {
+                    [key: string]: string;
+                } | null;
+                identifier: string;
+                sort: number;
+                /** @enum {string} */
+                type: "shipping" | "pickup" | "local_delivery";
+                stores: string[];
+                /** @enum {string} */
+                rate_basis: "weight" | "order_amount";
+                zones: {
+                    name: string;
+                    places: {
+                        country: string | null;
+                        region: string | null;
+                        postal_code: string | null;
+                        label: string | null;
+                    }[];
+                    rates: {
+                        up_to: number | null;
+                        price: components["schemas"]["Money"];
+                        min_days: number | null;
+                        max_days: number | null;
+                    }[];
+                    free_above: components["schemas"]["Money"] | null;
+                    minimum_spend: components["schemas"]["Money"] | null;
+                    is_active: boolean;
+                }[];
+                volumetric_divisor: number | null;
+                tracking_url_template: string | null;
+                shipped_email_subject: {
+                    [key: string]: string;
+                } | null;
+                shipped_email_body: {
+                    [key: string]: string;
+                } | null;
+                created_at: components["schemas"]["Date"];
+                updated_at: components["schemas"]["Date"];
+                deleted_at: components["schemas"]["Date"] | null;
+            };
+            relationships?: Record<string, never>;
+            links?: {
+                [key: string]: string;
+            };
+            meta?: {
                 [key: string]: unknown;
+            };
+        };
+        Money: {
+            /**
+             * @example money
+             * @constant
+             */
+            type: "money";
+            /** @example 1 */
+            id: string;
+            attributes: {
+                in_cents: number;
+                amount: string;
+                currency: string;
+                formatted: string;
             };
             relationships?: Record<string, never>;
             links?: {
@@ -1938,7 +2198,13 @@ export interface components {
             /** @example 1 */
             id: string;
             attributes: {
-                [key: string]: unknown;
+                tax_code: string;
+                name: string;
+                value: number;
+                country_code: string;
+                is_active: boolean;
+                created_at: components["schemas"]["Date"];
+                updated_at: components["schemas"]["Date"];
             };
             relationships?: {
                 taxRegion?: {
@@ -1968,7 +2234,12 @@ export interface components {
             /** @example 1 */
             id: string;
             attributes: {
-                [key: string]: unknown;
+                code: string;
+                name: string;
+                country_code: string;
+                is_active: boolean;
+                created_at: components["schemas"]["Date"];
+                updated_at: components["schemas"]["Date"];
             };
             relationships?: Record<string, never>;
             links?: {
@@ -2000,6 +2271,31 @@ export interface components {
             data: components["schemas"]["Document"];
             included?: (components["schemas"]["DocumentCounterparty"] | components["schemas"]["DocumentLine"] | components["schemas"]["DocumentTax"] | components["schemas"]["Sequence"] | components["schemas"]["DocumentPayment"] | components["schemas"]["ShippingMethod"])[];
         };
+        DocumentDownload: {
+            /**
+             * @example document-download
+             * @constant
+             */
+            type: "document-download";
+            /** @example 1 */
+            id: string;
+            attributes: {
+                /** @enum {string} */
+                status: "ready" | "generating";
+                url: string | null;
+                filename: string | null;
+            };
+            relationships?: Record<string, never>;
+            links?: {
+                [key: string]: string;
+            };
+            meta?: {
+                [key: string]: unknown;
+            };
+        };
+        DocumentDownloadResponse: {
+            data: components["schemas"]["DocumentDownload"];
+        };
         PaymentCondition: {
             /**
              * @example payment_conditions
@@ -2009,7 +2305,12 @@ export interface components {
             /** @example 1 */
             id: string;
             attributes: {
-                [key: string]: unknown;
+                is_active: boolean;
+                name: string;
+                days: number;
+                created_at: components["schemas"]["Date"];
+                updated_at: components["schemas"]["Date"];
+                deleted_at: components["schemas"]["Date"] | null;
             };
             relationships?: Record<string, never>;
             links?: {
@@ -2088,7 +2389,16 @@ export interface components {
             /** @example 1 */
             id: string;
             attributes: {
-                [key: string]: unknown;
+                /** @enum {string} */
+                type: "product" | "service" | "other" | "tax" | "special_tax";
+                /** @enum {string} */
+                status: "draft" | "active";
+                code: string | null;
+                name: string | null;
+                description: string | null;
+                created_at: components["schemas"]["Date"];
+                updated_at: components["schemas"]["Date"];
+                archived_at: components["schemas"]["Date"] | null;
             };
             relationships?: {
                 unit?: {
@@ -2158,7 +2468,12 @@ export interface components {
             /** @example 1 */
             id: string;
             attributes: {
-                [key: string]: unknown;
+                is_active: boolean;
+                symbol: string;
+                name: string;
+                created_at: components["schemas"]["Date"];
+                updated_at: components["schemas"]["Date"];
+                deleted_at: components["schemas"]["Date"] | null;
             };
             relationships?: Record<string, never>;
             links?: {
@@ -2177,7 +2492,10 @@ export interface components {
             /** @example 1 */
             id: string;
             attributes: {
-                [key: string]: unknown;
+                name: string;
+                created_at: components["schemas"]["Date"];
+                updated_at: components["schemas"]["Date"];
+                deleted_at: components["schemas"]["Date"] | null;
             };
             relationships?: Record<string, never>;
             links?: {
@@ -2196,7 +2514,15 @@ export interface components {
             /** @example 1 */
             id: string;
             attributes: {
-                [key: string]: unknown;
+                name: string;
+                sku: string | null;
+                barcode: string | null;
+                gtin: string | null;
+                mpn: string | null;
+                is_default: boolean;
+                is_active: boolean;
+                created_at: components["schemas"]["Date"];
+                updated_at: components["schemas"]["Date"];
             };
             relationships?: Record<string, never>;
             links?: {
@@ -2233,7 +2559,7 @@ export interface components {
             /** @example 1 */
             id: string;
             attributes: {
-                [key: string]: unknown;
+                archived: boolean;
             };
             relationships?: Record<string, never>;
             links?: {
@@ -2246,6 +2572,18 @@ export interface components {
         ArchivedResponse: {
             data: components["schemas"]["Archived"];
         };
+        StockBalanceList: {
+            data: {
+                location: {
+                    id: string;
+                    name: string;
+                };
+                in_stock: boolean;
+                quantity_in: number;
+                quantity_out: number;
+                quantity_in_stock: number;
+            }[];
+        };
         Stock: {
             /**
              * @example stocks
@@ -2255,7 +2593,12 @@ export interface components {
             /** @example 1 */
             id: string;
             attributes: {
-                [key: string]: unknown;
+                /** @enum {string} */
+                type: "in" | "out" | "transfer_in" | "transfer_out" | "adjustment";
+                quantity: number;
+                observation: string | null;
+                created_at: components["schemas"]["Date"];
+                updated_at: components["schemas"]["Date"];
             };
             relationships?: {
                 location?: {
@@ -2285,7 +2628,13 @@ export interface components {
             /** @example 1 */
             id: string;
             attributes: {
-                [key: string]: unknown;
+                name: string;
+                is_default: boolean;
+                email: string | null;
+                address: components["schemas"]["Address"] | null;
+                created_at: components["schemas"]["Date"];
+                updated_at: components["schemas"]["Date"];
+                deleted_at: components["schemas"]["Date"] | null;
             };
             relationships?: Record<string, never>;
             links?: {
@@ -2326,7 +2675,25 @@ export interface components {
             /** @example 1 */
             id: string;
             attributes: {
-                [key: string]: unknown;
+                name: string;
+                /** @enum {string} */
+                status: "draft" | "active" | "paused" | "ended";
+                /** @enum {string} */
+                period: "monthly" | "quarterly" | "half_yearly" | "yearly";
+                /** @enum {string} */
+                billing: "in_advance" | "in_arrears";
+                /** @enum {string} */
+                issuing: "draft" | "issue";
+                send_by_email: boolean;
+                email_recipients: string[];
+                starts_on: components["schemas"]["Date"];
+                ends_on: components["schemas"]["Date"] | null;
+                occurrences: number | null;
+                issued_count: number;
+                next_issue_on: components["schemas"]["Date"] | null;
+                paused_on: components["schemas"]["Date"] | null;
+                created_at: components["schemas"]["Date"];
+                updated_at: components["schemas"]["Date"];
             };
             relationships?: {
                 template?: {
@@ -2430,7 +2797,10 @@ export interface components {
             /** @example 1 */
             id: string;
             attributes: {
-                [key: string]: unknown;
+                name: string;
+                created_at: components["schemas"]["Date"];
+                updated_at: components["schemas"]["Date"];
+                deleted_at: components["schemas"]["Date"] | null;
             };
             relationships?: Record<string, never>;
             links?: {
@@ -2511,7 +2881,12 @@ export interface components {
             /** @example 1 */
             id: string;
             attributes: {
-                [key: string]: unknown;
+                is_active: boolean;
+                name: string;
+                license_plate: string;
+                created_at: components["schemas"]["Date"];
+                updated_at: components["schemas"]["Date"];
+                deleted_at: components["schemas"]["Date"] | null;
             };
             relationships?: Record<string, never>;
             links?: {
@@ -4640,20 +5015,29 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description The Document ID */
+                /** @description The Document */
                 document: string;
             };
             cookie?: never;
         };
         requestBody?: never;
         responses: {
-            /** @description `Document` */
+            /** @description `DocumentDownload` */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/vnd.api+json": components["schemas"]["DocumentResponse"];
+                    "application/vnd.api+json": components["schemas"]["DocumentDownloadResponse"];
+                };
+            };
+            /** @description `DocumentDownload` */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.api+json": components["schemas"]["DocumentDownloadResponse"];
                 };
             };
             401: components["responses"]["UnauthorizedException"];
@@ -5617,6 +6001,32 @@ export interface operations {
             422: components["responses"]["ValidationException"];
         };
     };
+    "api.v1.product.stock.balance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The Variant */
+                variant: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description List of `StockBalance` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.api+json": components["schemas"]["StockBalanceList"];
+                };
+            };
+            401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["NotFoundHttpException"];
+        };
+    };
     "api.v1.product.stock.movements.list": {
         parameters: {
             query?: {
@@ -5718,8 +6128,8 @@ export interface operations {
                 "application/json": {
                     /** @description The id of the store or warehouse the stock leaves. */
                     from_location_id: string;
-                    /** @description The id of the store or warehouse the stock goes to. Required when `type` is `transfer`. */
-                    to_location_id?: string;
+                    /** @description The id of the store or warehouse the stock goes to. */
+                    to_location_id: string;
                     /**
                      * @description How many units to move, with up to three decimal places.
                      * @example 1
@@ -7255,7 +7665,7 @@ export interface operations {
                      */
                     name?: string;
                     /**
-                     * @description The supplier's language. Left out, the company's document language is used.
+                     * @description The supplier's language. Left out, it stays as it is; sent empty, the company's document language is used.
                      * @example pt
                      * @enum {string|null}
                      */

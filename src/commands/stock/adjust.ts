@@ -50,14 +50,23 @@ export default class StockAdjust extends StockCommand {
     );
 
     const movement = await ui.spin("Adjusting stock...", () =>
-      api.create(`${stocked.path}/movements/adjust`, {
+      api.act(`${stocked.path}/movements/adjust`, {
         location_id: location.id,
         counted_quantity: counted,
         observation: flags.observation,
       }),
     );
 
-    this.respond(movement);
+    // No movement is made when the count is what the stock already was.
+    this.respond(movement ?? null);
+
+    if (movement === undefined) {
+      ui.info(
+        `Stock of \`${stocked.name}\` at \`${location.name}\` was already ${counted}.`,
+      );
+
+      return;
+    }
 
     ui.success(
       `Stock of \`${stocked.name}\` at \`${location.name}\` set to ${counted}.`,
