@@ -22,10 +22,10 @@ import {
 } from "./commands/resource/index.js";
 import SelfUpdate from "./commands/self-update.js";
 import SkillsInstall from "./commands/skills/install.js";
-import StockAdd from "./commands/stock/add.js";
 import StockAdjust from "./commands/stock/adjust.js";
 import StockBalance from "./commands/stock/balance.js";
 import StockList from "./commands/stock/list.js";
+import { StockAdd, StockRemove } from "./commands/stock/move.js";
 import StockTransfer from "./commands/stock/transfer.js";
 import type { Resource } from "./core/resource.js";
 import { customerAddresses, customers } from "./resources/customers.js";
@@ -108,6 +108,7 @@ export const COMMANDS: Commands = {
   "stock:list": StockList,
   "stock:balance": StockBalance,
   "stock:add": StockAdd,
+  "stock:remove": StockRemove,
   "stock:transfer": StockTransfer,
   "stock:adjust": StockAdjust,
 

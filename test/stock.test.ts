@@ -80,7 +80,7 @@ async function shop(t: TestContext, ...variants: ReturnType<typeof variant>[]) {
   };
 }
 
-test("adds, moves and sets the stock of a product with one variant", async (t) => {
+test("adds, removes, moves and sets the stock of a product with one variant", async (t) => {
   const { sent } = await shop(t, variant(SMALL, "Default", "MUG"));
 
   await runCommand(command("stock:add"), [
@@ -97,6 +97,16 @@ test("adds, moves and sets the stock of a product with one variant", async (t) =
       quantity: 2.5,
       observation: "Delivery",
     },
+  ]);
+
+  await runCommand(command("stock:remove"), [
+    "Mug",
+    "--location-id=Lisbon",
+    "--quantity=2",
+  ]);
+  assert.deepEqual(sent(), [
+    "POST /movements",
+    { type: "out", location_id: LISBON, quantity: 2 },
   ]);
 
   // A store is not in the list of warehouses, only where the product has stock.
@@ -131,6 +141,12 @@ test("asks a person for what is missing", async (t) => {
 
   assert.match(shown.output, /3 of `Mug, S` added to `Shop`\./);
   assert.deepEqual(shown.unasked, []);
+
+  const removed = await renderCommand(command("stock:remove"), ["Mug"], {
+    answers: { Variant: SMALL, Location: LISBON, Quantity: "1.5" },
+  });
+
+  assert.match(removed.output, /1\.5 of `Mug, S` removed from `Lisbon`\./);
 });
 
 test("shows what is in each place", async (t) => {

@@ -62,15 +62,16 @@ Once it is issued, `document:pay` records a payment and issues its receipt, and 
 | `payment-method`, `payment-condition`, `price-group`, `shipping-method` | `list`, `get`, `create`, `update`, `delete`, `restore`                                                                                  |
 | `brand`, `category`, `supplier`, `vehicle`, `warehouse`                 | `list`, `get`, `create`, `update`, `delete`, `restore`                                                                                  |
 | `currency`, `tax`, `unit`                                               | `list`, `get`                                                                                                                           |
-| `stock`                                                                 | `list`, `balance`, `add`, `transfer`, `adjust`                                                                                          |
+| `stock`                                                                 | `list`, `balance`, `add`, `remove`, `transfer`, `adjust`                                                                                |
 
 ### Managing Stock
 
-The `stock:balance` command shows how much of a product is in each warehouse and store. To change it, add what arrived, transfer between two places, or set what you counted:
+The `stock:balance` command shows how much of a product is in each warehouse and store. To change it, add what arrived, remove what left, transfer between two places, or set what you counted:
 
 ```sh
 eufaturo stock:balance "My Product"
 eufaturo stock:add "My Product" --location-id="My Warehouse" --quantity=10
+eufaturo stock:remove "My Product" --location-id="My Warehouse" --quantity=2
 eufaturo stock:transfer "My Product" --from-location-id="My Warehouse" --to-location-id="My Store" --quantity=4
 eufaturo stock:adjust "My Product" --location-id="My Warehouse" --counted-quantity=6
 ```

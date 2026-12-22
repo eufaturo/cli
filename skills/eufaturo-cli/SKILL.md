@@ -56,6 +56,7 @@ The sequence, payment method and price group default to the company's own. Choos
 ```sh
 eufaturo stock:balance "Mug"
 eufaturo stock:add "Mug" --location-id="Lisbon" --quantity=10
+eufaturo stock:remove "Mug" --location-id="Lisbon" --quantity=2
 eufaturo stock:transfer "Mug" --from-location-id="Lisbon" --to-location-id="Porto" --quantity=4
 eufaturo stock:adjust "Mug" --location-id="Lisbon" --counted-quantity=6
 ```
