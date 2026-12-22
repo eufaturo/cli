@@ -1,0 +1,103 @@
+import { mkdtempSync, rmSync } from "node:fs";
+import { createServer, type IncomingMessage } from "node:http";
+import type { AddressInfo } from "node:net";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import type { TestContext } from "node:test";
+import type { Account } from "../../src/core/config-store.js";
+
+export type Answer = {
+  status?: number;
+  body?: unknown;
+  headers?: Record<string, string>;
+};
+
+export type Received = {
+  route: string;
+  body: unknown;
+  authorization: string | undefined;
+};
+
+export type FakeApi = { url: string; received: Received[] };
+
+export async function fakeApi(
+  t: TestContext,
+  routes: Record<string, Answer | Answer[]>,
+): Promise<FakeApi> {
+  const home = mkdtempSync(join(tmpdir(), "eufaturo-cli-"));
+  const received: Received[] = [];
+  const asked: Record<string, number> = {};
+
+  const server = createServer(async (request, response) => {
+    const url = new URL(request.url ?? "/", "http://localhost");
+    const route = `${request.method} ${url.pathname}`;
+    const answers = [routes[route] ?? { status: 404 }].flat();
+    const count = asked[route] ?? 0;
+    const answer = answers[Math.min(count, answers.length - 1)] ?? {};
+
+    asked[route] = count + 1;
+    received.push({
+      route,
+      body: await bodyOf(request),
+      authorization: request.headers.authorization,
+    });
+
+    response.writeHead(answer.status ?? 200, {
+      "Content-Type": "application/json",
+      ...answer.headers,
+    });
+    response.end(
+      typeof answer.body === "string"
+        ? answer.body
+        : JSON.stringify(answer.body),
+    );
+  });
+
+  await new Promise<void>((resolve) =>
+    server.listen(0, "127.0.0.1", () => resolve()),
+  );
+
+  const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  const before = { ...process.env };
+
+  process.env.HOME = home;
+  process.env.USERPROFILE = home;
+  process.env.EUFATURO_API_URL = url;
+  delete process.env.EUFATURO_API_KEY;
+
+  t.after(() => {
+    process.env = before;
+    server.closeAllConnections();
+    server.close();
+    rmSync(home, { recursive: true, force: true });
+  });
+
+  return { url, received };
+}
+
+export const account = (id: string, name: string): Account => ({
+  api_key: `ek_live_${id}`,
+  expires_at: null,
+  company: { id, name },
+  environment: "live",
+});
+
+export const deviceCode = {
+  device_code: "device-secret",
+  user_code: "WDJB-MJHT",
+  verification_uri: "https://app.eufaturo.pt/cli/sign-in",
+  verification_uri_complete:
+    "https://app.eufaturo.pt/cli/sign-in?code=WDJB-MJHT",
+  expires_in: 60,
+  interval: 0.01,
+};
+
+async function bodyOf(request: IncomingMessage): Promise<unknown> {
+  let body = "";
+
+  for await (const chunk of request) {
+    body += chunk;
+  }
+
+  return body === "" ? undefined : JSON.parse(body);
+}

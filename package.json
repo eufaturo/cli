@@ -1,0 +1,83 @@
+{
+    "name": "@eufaturo/cli",
+    "version": "0.0.0",
+    "private": true,
+    "description": "Eufaturo from the terminal, for people and coding agents",
+    "type": "module",
+    "bin": {
+        "eufaturo": "./bin/run.js"
+    },
+    "files": [
+        "bin",
+        "dist"
+    ],
+    "scripts": {
+        "build": "node scripts/clean.mjs && tsc -p tsconfig.build.json",
+        "dev": "tsx bin/dev.ts",
+        "test": "tsx --test 'test/**/*.test.ts'",
+        "typecheck": "tsc --noEmit",
+        "lint:check": "biome check",
+        "lint:fix": "biome check --write",
+        "api:fetch": "node scripts/fetch-spec.mjs",
+        "api:generate": "node scripts/generate-schema.mjs",
+        "api:check": "node scripts/generate-schema.mjs --check",
+        "verify": "pnpm run lint:check && pnpm run typecheck && pnpm run api:check && pnpm run build && pnpm run test"
+    },
+    "dependencies": {
+        "@laravel/baton": "0.1.6",
+        "@oclif/core": "5.1.18",
+        "open": "11.0.4",
+        "openapi-fetch": "0.17.0",
+        "zod": "4.6.7"
+    },
+    "devDependencies": {
+        "@biomejs/biome": "2.6.11",
+        "@types/node": "22.20.8",
+        "openapi-typescript": "7.13.0",
+        "tsx": "4.23.16",
+        "typescript": "5.9.3"
+    },
+    "engines": {
+        "node": ">=22"
+    },
+    "packageManager": "pnpm@12.28.0",
+    "oclif": {
+        "bin": "eufaturo",
+        "dirname": "eufaturo",
+        "topicSeparator": ":",
+        "additionalHelpFlags": [
+            "-h"
+        ],
+        "commands": {
+            "strategy": "explicit",
+            "target": "./dist/index.js",
+            "identifier": "COMMANDS"
+        },
+        "helpClass": {
+            "target": "./dist/index.js",
+            "identifier": "HELP"
+        },
+        "hooks": {
+            "command_not_found": {
+                "target": "./dist/index.js",
+                "identifier": "COMMAND_NOT_FOUND"
+            }
+        },
+        "exitCodes": {
+            "default": 1,
+            "failedFlagParsing": 2,
+            "invalidArgsSpec": 2,
+            "nonExistentFlag": 2,
+            "requiredArgs": 2,
+            "unexpectedArgs": 2
+        },
+        "topics": {
+            "auth": {
+                "description": "Sign in and choose a company"
+            },
+            "customer": {
+                "description": "Manage customers"
+            }
+        }
+    }
+}
