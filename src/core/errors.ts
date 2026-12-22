@@ -7,6 +7,9 @@ export type ErrorCode =
   | "sign_in_unavailable"
   | "company_not_found"
   | "resource_not_found"
+  | "resource_ambiguous"
+  | "invalid_input"
+  | "download_not_ready"
   | "validation_failed"
   | "unreadable_response"
   | "connection_failed";

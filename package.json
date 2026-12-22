@@ -77,6 +77,60 @@
             },
             "customer": {
                 "description": "Manage customers"
+            },
+            "customer-address": {
+                "description": "Manage a customer's addresses"
+            },
+            "product": {
+                "description": "Manage products"
+            },
+            "stock": {
+                "description": "See stock movements"
+            },
+            "document": {
+                "description": "Create, issue and download documents"
+            },
+            "recurring-invoice": {
+                "description": "Manage recurring invoices"
+            },
+            "sequence": {
+                "description": "Manage the sequences documents are numbered in"
+            },
+            "payment-method": {
+                "description": "Manage payment methods"
+            },
+            "payment-condition": {
+                "description": "Manage payment conditions"
+            },
+            "price-group": {
+                "description": "Manage price groups"
+            },
+            "shipping-method": {
+                "description": "Manage shipping methods"
+            },
+            "brand": {
+                "description": "Manage brands"
+            },
+            "category": {
+                "description": "Manage product categories"
+            },
+            "supplier": {
+                "description": "Manage suppliers"
+            },
+            "vehicle": {
+                "description": "Manage vehicles"
+            },
+            "warehouse": {
+                "description": "Manage warehouses"
+            },
+            "currency": {
+                "description": "See currencies"
+            },
+            "tax": {
+                "description": "See taxes"
+            },
+            "unit": {
+                "description": "See units"
             }
         }
     }

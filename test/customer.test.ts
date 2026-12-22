@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { renderCommand, runCommand } from "@laravel/baton/testing";
-import CustomerList from "../src/commands/customer/list.js";
 import { ConfigStore } from "../src/core/config-store.js";
-import { account, fakeApi } from "./helpers/api.js";
+import { customers as resource } from "../src/resources/customers.js";
+import { account, command, fakeApi } from "./helpers/api.js";
+
+const CustomerList = command("customer:list");
 
 const LIST = "GET /v1/customers";
 
@@ -12,7 +14,11 @@ const customers = {
     {
       type: "customers",
       id: "cus_1",
-      attributes: { name: "Ana Silva", vat_number: "123456789", email: null },
+      attributes: {
+        name: "Ana Silva",
+        vat_number: { number: "123456789", country: "PT" },
+        email: null,
+      },
     },
   ],
   meta: { page: { currentPage: 1, lastPage: 1, perPage: 100, total: 1 } },
@@ -77,4 +83,16 @@ test("never follows a redirect with the key", async (t) => {
 
   assert.equal(run.error?.code, "unreadable_response");
   assert.equal(api.received.length, 1);
+});
+
+test("the table shows the VAT number, not the object around it", () => {
+  assert.deepEqual(
+    resource.columns.row({
+      id: "cus_1",
+      name: "Ana Silva",
+      vat_number: { number: "123456789", country: "PT" },
+      email: null,
+    }),
+    ["cus_1", "Ana Silva", "123456789", ""],
+  );
 });

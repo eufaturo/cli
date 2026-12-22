@@ -32,6 +32,38 @@ eufaturo customer:list
 
 To see every command, run `eufaturo --help`. For the options of one command, run `eufaturo <command> --help`.
 
+Records can be named by their ID or by what you call them, such as a customer's name or VAT number, or a product's code. Left out, you pick from a list:
+
+```sh
+eufaturo customer:get "My Customer"
+```
+
+### Issuing a Document
+
+The `document:create` command makes a draft, asking for the customer and each line. Finalizing it issues it for good, so it asks first:
+
+```sh
+eufaturo document:create
+eufaturo document:finalize <id>
+eufaturo document:download <id>
+```
+
+Once it is issued, `document:pay` records a payment and issues its receipt, and `document:credit-note` drafts a credit note.
+
+### Commands
+
+| Topic                                                                   | Commands                                                                                                                                |
+| ----------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `customer`, `customer-address`                                          | `list`, `get`, `create`, `update`, `delete`, `restore`                                                                                  |
+| `product`                                                               | `list`, `get`, `create`, `update`, `activate`, `archive`, `unarchive`                                                                   |
+| `document`                                                              | `list`, `get`, `create`, `update`, `delete`, `restore`, `finalize`, `pay`, `credit-note`, `debit-note`, `cancel`, `download`, `related` |
+| `recurring-invoice`                                                     | `list`, `get`, `create`, `update`, `delete`, `start`, `pause`, `resume`, `end`                                                          |
+| `sequence`                                                              | `list`, `get`, `create`, `update`, `delete`                                                                                             |
+| `payment-method`, `payment-condition`, `price-group`, `shipping-method` | `list`, `get`, `create`, `update`, `delete`, `restore`                                                                                  |
+| `brand`, `category`, `supplier`, `vehicle`, `warehouse`                 | `list`, `get`, `create`, `update`, `delete`, `restore`                                                                                  |
+| `currency`, `tax`, `unit`                                               | `list`, `get`                                                                                                                           |
+| `stock`                                                                 | `list`                                                                                                                                  |
+
 ### Working With Several Companies
 
 Run `eufaturo auth` once for each company or sandbox. The `auth:switch` command chooses the one that commands use:
@@ -73,10 +105,20 @@ eufaturo customer:list -n
 The `--fields` option keeps only the fields you name, with dots for nested ones:
 
 ```sh
-eufaturo customer:list --json --fields=id,attributes.name
+eufaturo customer:list --json --fields=id,name,vat_number.number
 ```
 
 Sensitive values are masked unless you pass `--show-sensitive`. Errors and warnings go to stderr as JSON. Lists stop at `--limit` and warn on stderr when there is more; `--limit=0` fetches everything.
+
+### Sending JSON
+
+Documents, recurring invoices and shipping methods have more to them than flags can carry. Their `create` and `update` commands take the request as JSON with `--data`, using the API's field names: inline, from a file with `@`, or `-` for stdin. Amounts in it are in cents:
+
+```sh
+eufaturo document:create --data=@invoice.json
+```
+
+Commands that delete, or that issue something for good, need `--force` when there is nobody to ask.
 
 ### Exit Codes
 

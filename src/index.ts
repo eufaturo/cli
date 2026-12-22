@@ -1,17 +1,214 @@
 import { BaseHelp, Completions, commandNotFound } from "@laravel/baton/oclif";
+import type { Command } from "@oclif/core";
 import AuthLogout from "./commands/auth/logout.js";
 import AuthStatus from "./commands/auth/status.js";
 import AuthSwitch from "./commands/auth/switch.js";
 import Auth from "./commands/auth.js";
-import CustomerList from "./commands/customer/list.js";
+import DocumentCancel from "./commands/document/cancel.js";
+import DocumentCreate from "./commands/document/create.js";
+import DocumentDownload from "./commands/document/download.js";
+import DocumentFinalize from "./commands/document/finalize.js";
+import { noteCommand } from "./commands/document/note.js";
+import DocumentPay from "./commands/document/pay.js";
+import DocumentRelated from "./commands/document/related.js";
+import {
+  actionCommand,
+  createCommand,
+  deleteCommand,
+  getCommand,
+  listCommand,
+  restoreCommand,
+  updateCommand,
+} from "./commands/resource/index.js";
+import type { Resource } from "./core/resource.js";
+import { customerAddresses, customers } from "./resources/customers.js";
+import { documents, recurringInvoices } from "./resources/documents.js";
+import { products } from "./resources/products.js";
+import {
+  brands,
+  categories,
+  currencies,
+  paymentConditions,
+  paymentMethods,
+  priceGroups,
+  sequences,
+  shippingMethods,
+  stockMovements,
+  suppliers,
+  taxes,
+  units,
+  vehicles,
+  warehouses,
+} from "./resources/settings.js";
 
-export const COMMANDS = {
+type Commands = Record<string, Command.Class>;
+
+const readable = (resource: Resource): Commands => ({
+  [`${resource.topic}:list`]: listCommand(resource),
+  [`${resource.topic}:get`]: getCommand(resource),
+});
+
+const editable = (resource: Resource): Commands => ({
+  ...readable(resource),
+  [`${resource.topic}:create`]: createCommand(resource),
+  [`${resource.topic}:update`]: updateCommand(resource),
+  [`${resource.topic}:delete`]: deleteCommand(resource),
+});
+
+const restorable = (resource: Resource): Commands => ({
+  ...editable(resource),
+  [`${resource.topic}:restore`]: restoreCommand(resource),
+});
+
+export const COMMANDS: Commands = {
   auth: Auth,
   "auth:logout": AuthLogout,
   "auth:status": AuthStatus,
   "auth:switch": AuthSwitch,
   completions: Completions,
-  "customer:list": CustomerList,
+
+  ...restorable(customers),
+  "customer:list": listCommand(customers, [
+    {
+      flag: "final-consumer",
+      description: "Only the final consumer, or everyone but",
+      query: "filter[is_final_consumer]",
+    },
+  ]),
+  ...restorable(customerAddresses),
+
+  ...readable(products),
+  "product:create": createCommand(products),
+  "product:update": updateCommand(products),
+  "product:activate": actionCommand(products, {
+    verb: "activate",
+    done: "activated",
+    description: "Put a draft product on sale",
+  }),
+  "product:archive": actionCommand(products, {
+    verb: "archive",
+    done: "archived",
+    description: "Archive a product, which takes it off sale",
+    confirm: true,
+  }),
+  "product:unarchive": actionCommand(products, {
+    verb: "unarchive",
+    done: "unarchived",
+    description: "Put an archived product back on sale",
+    byIdOnly: true,
+  }),
+  "stock:list": listCommand(stockMovements, [], {
+    query: { include: "location" },
+    opens: false,
+  }),
+
+  "document:list": listCommand(
+    documents,
+    [
+      {
+        flag: "type",
+        description: "Only documents of this type. Repeatable",
+        query: "types[]",
+        options: [
+          "invoice",
+          "simplified_invoice",
+          "invoice_receipt",
+          "credit_note",
+          "debit_note",
+          "proforma",
+          "quote",
+          "order",
+          "transport",
+          "shipping",
+          "devolution",
+          "consignment",
+          "own_assets",
+          "receipt",
+          "cash_vat_receipt",
+        ],
+      },
+      {
+        flag: "status",
+        description: "Only documents with this status. Repeatable",
+        query: "statuses[]",
+        options: ["draft", "final", "settled", "cancelled", "deleted"],
+      },
+      {
+        flag: "recovered",
+        description: "Only documents issued outside the program, or none",
+        query: "recovered",
+      },
+    ],
+    { query: { include: "counterparty" } },
+  ),
+  "document:get": getCommand(documents),
+  "document:create": DocumentCreate,
+  "document:finalize": DocumentFinalize,
+  "document:pay": DocumentPay,
+  "document:credit-note": noteCommand("credit"),
+  "document:debit-note": noteCommand("debit"),
+  "document:cancel": DocumentCancel,
+  "document:download": DocumentDownload,
+  "document:related": DocumentRelated,
+  "document:update": updateCommand({ ...documents, data: true }),
+  "document:delete": deleteCommand(documents),
+  "document:restore": restoreCommand(documents),
+
+  ...editable(recurringInvoices),
+  "recurring-invoice:list": listCommand(recurringInvoices, [
+    {
+      flag: "status",
+      description: "Only recurring invoices with this status. Repeatable",
+      query: "statuses[]",
+      options: ["draft", "active", "paused", "ended"],
+    },
+  ]),
+  "recurring-invoice:start": actionCommand(recurringInvoices, {
+    verb: "start",
+    done: "started",
+    description: "Start a recurring invoice",
+    confirm: true,
+  }),
+  "recurring-invoice:pause": actionCommand(recurringInvoices, {
+    verb: "pause",
+    done: "paused",
+    description: "Pause a recurring invoice",
+  }),
+  "recurring-invoice:resume": actionCommand(recurringInvoices, {
+    verb: "resume",
+    done: "resumed",
+    description: "Resume a paused recurring invoice",
+    confirm: true,
+  }),
+  "recurring-invoice:end": actionCommand(recurringInvoices, {
+    verb: "end",
+    done: "ended",
+    description: "End a recurring invoice for good",
+    confirm: true,
+  }),
+
+  ...editable(sequences),
+  "sequence:list": listCommand(sequences, [
+    {
+      flag: "kind",
+      description: "Only sequences of this kind",
+      query: "kind",
+      options: ["normal", "recovery"],
+      single: true,
+    },
+  ]),
+  ...restorable(paymentMethods),
+  ...restorable(paymentConditions),
+  ...restorable(priceGroups),
+  ...restorable(shippingMethods),
+  ...restorable(brands),
+  ...restorable(categories),
+  ...restorable(suppliers),
+  ...restorable(vehicles),
+  ...restorable(warehouses),
+  ...readable(currencies),
+  ...readable(taxes),
+  ...readable(units),
 };
 
 export const HELP = BaseHelp;

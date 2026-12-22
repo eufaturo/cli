@@ -148,6 +148,7 @@ Human output is a timeline: one block after another down a rail. It reads well b
 ## This repository
 
 - Commands extend `EufaturoCommand` (`src/core/command.ts`), not `BaseCommand`. `this.connect(ui, flags.company)` gives the typed API client for the chosen company.
+- Records are described in `src/resources`, and `src/commands/resource` makes their list, get, create, update, delete and restore commands from that. Add a field or a resource there, not a command file. `test/resources.test.ts` checks them against the API spec.
 - `docs/sign-in.md` is the contract with the app for browser sign-in. Change it together with `src/api/sign-in.ts`.
 - `src/api/schema.ts` is generated: run `pnpm api:generate`, never edit it.
 - Tests run against a local HTTP server (`test/helpers/api.ts`) with a home folder of their own.

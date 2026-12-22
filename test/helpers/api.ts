@@ -4,7 +4,9 @@ import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { TestContext } from "node:test";
+import type { Command } from "@oclif/core";
 import type { Account } from "../../src/core/config-store.js";
+import { COMMANDS } from "../../src/index.js";
 
 export type Answer = {
   status?: number;
@@ -14,6 +16,7 @@ export type Answer = {
 
 export type Received = {
   route: string;
+  query: Record<string, string>;
   body: unknown;
   authorization: string | undefined;
 };
@@ -38,6 +41,7 @@ export async function fakeApi(
     asked[route] = count + 1;
     received.push({
       route,
+      query: Object.fromEntries(url.searchParams),
       body: await bodyOf(request),
       authorization: request.headers.authorization,
     });
@@ -101,3 +105,21 @@ async function bodyOf(request: IncomingMessage): Promise<unknown> {
 
   return body === "" ? undefined : JSON.parse(body);
 }
+
+export function command(id: string): Command.Class {
+  const found = COMMANDS[id];
+
+  if (found === undefined) {
+    throw new Error(`There is no \`${id}\` command.`);
+  }
+
+  return found;
+}
+
+/** A page of a list, as the API sends one. */
+export const page = (...data: unknown[]): Answer => ({
+  body: {
+    data,
+    meta: { page: { currentPage: 1, lastPage: 1, total: data.length } },
+  },
+});
