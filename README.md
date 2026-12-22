@@ -141,4 +141,4 @@ pnpm dev customer:list
 pnpm verify
 ```
 
-The API types in `src/api/schema.ts` are generated from the spec in `openapi`. To update them, run `pnpm api:fetch` and then `pnpm api:generate`.
+The API types in `src/api/schema.ts` are generated from Eufaturo's published OpenAPI spec. `pnpm verify` pulls the spec once a day, keeps it in `.cache`, and says when the types are behind. To update them, run `pnpm api:generate`.

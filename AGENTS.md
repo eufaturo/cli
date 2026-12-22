@@ -10,7 +10,7 @@ You are an agent, so Baton treats you as one: `pnpm dev <command>` answers you i
 - **Answer prompts by their label.** ``renderCommand(Deploy, [], { answers: { Environment: 'production', 'Deploy `shop`?': true } })``. A prompt asked twice, such as a name asked again after a rejection, takes `inOrder(first, second)`.
 - **A missing answer fails the run** with `No answer for "…"`, naming the label. `unasked` lists answers nothing asked for, which usually means a typo in a label.
 - **Scripted answers skip the prompt's own validation.** Test a refused value through a flag and `runCommand` instead.
-- **Run `pnpm verify` before finishing.** It lints, checks types and the generated API schema, builds and runs the tests. `test/auth.test.ts` shows the shape of a test.
+- **Run `pnpm verify` before finishing.** It lints, checks types, builds and runs the tests. `test/auth.test.ts` shows the shape of a test.
 
 ## Entry points
 
@@ -148,9 +148,9 @@ Human output is a timeline: one block after another down a rail. It reads well b
 ## This repository
 
 - Commands extend `EufaturoCommand` (`src/core/command.ts`), not `BaseCommand`. `this.connect(ui, flags.company)` gives the typed API client for the chosen company.
-- Records are described in `src/resources`, and `src/commands/resource` makes their list, get, create, update, delete and restore commands from that. Add a field or a resource there, not a command file. `test/resources.test.ts` checks them against the API spec.
+- Records are described in `src/resources`, and `src/commands/resource` makes their list, get, create, update, delete and restore commands from that. Add a field or a resource there, not a command file. `test/resources.test.ts` checks them against the generated API types.
 - `docs/sign-in.md` is the contract with the app for browser sign-in. Change it together with `src/api/sign-in.ts`.
-- `src/api/schema.ts` is generated: run `pnpm api:generate`, never edit it.
+- `src/api/schema.ts` is generated from the published API spec: run `pnpm api:generate`, never edit it. The spec itself is not committed: it is kept in `.cache`, and `pnpm verify` pulls it again once a day.
 - Tests run against a local HTTP server (`test/helpers/api.ts`) with a home folder of their own.
 - Never print an API key.
 - No em-dashes in copy, commits or pull requests.

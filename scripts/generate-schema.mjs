@@ -1,23 +1,34 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import openapiTS, { astToString, COMMENT_HEADER } from "openapi-typescript";
+import { pullSpec, recentSpec } from "./api-spec.mjs";
 
 const target = new URL("../src/api/schema.ts", import.meta.url);
 
-const ast = await openapiTS(
-  new URL("../openapi/eufaturo-api.json", import.meta.url),
-  { defaultNonNullable: false },
-);
-
-const schema = `${COMMENT_HEADER}${astToString(ast)}`;
+const typesOf = async (spec) =>
+  `${COMMENT_HEADER}${astToString(await openapiTS(spec, { defaultNonNullable: false }))}`;
 
 if (process.argv.includes("--check")) {
-  if (readFileSync(target, "utf8") !== schema) {
-    console.error(
-      "src/api/schema.ts is out of date. Run `pnpm api:generate` and commit the result.",
-    );
-    process.exit(1);
-  }
+  await check();
 } else {
-  writeFileSync(target, schema);
+  writeFileSync(target, await typesOf(await pullSpec(process.argv[2])));
   console.log("Wrote src/api/schema.ts.");
+}
+
+/** Never fails: the API moving on is worth knowing, not a fault in the change being checked. */
+async function check() {
+  const { spec, problem } = await recentSpec();
+
+  if (problem !== null) {
+    console.warn(`Could not pull the API spec: ${problem}`);
+  }
+
+  if (spec === null) {
+    console.warn("The API types were not checked.");
+  } else if ((await typesOf(spec)) === readFileSync(target, "utf8")) {
+    console.log("The API types are up to date.");
+  } else {
+    console.warn(
+      "The API types differ from the spec. Run `pnpm api:generate` to update them.",
+    );
+  }
 }

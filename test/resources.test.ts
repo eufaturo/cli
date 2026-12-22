@@ -1,42 +1,22 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { inOrder, renderCommand, runCommand } from "@laravel/baton/testing";
 import { ConfigStore } from "../src/core/config-store.js";
-import {
-  type Field,
-  fieldsFor,
-  flagOf,
-  type Resource,
-} from "../src/core/resource.js";
+import { fieldsFor, flagOf, type Resource } from "../src/core/resource.js";
 import { COMMANDS } from "../src/index.js";
 import { customerAddresses, customers } from "../src/resources/customers.js";
 import { documents, recurringInvoices } from "../src/resources/documents.js";
 import { products } from "../src/resources/products.js";
 import * as settings from "../src/resources/settings.js";
 import { account, command, fakeApi, page } from "./helpers/api.js";
-
-type Schema = {
-  $ref?: string;
-  properties?: Record<string, Schema>;
-  required?: string[];
-  enum?: string[];
-};
-
-type Operation = {
-  parameters?: { name: string; description?: string }[];
-  requestBody?: { content: Record<string, { schema: Schema }> };
-};
-
-const spec = JSON.parse(
-  readFileSync(
-    new URL("../openapi/eufaturo-api.json", import.meta.url),
-    "utf8",
-  ),
-) as {
-  paths: Record<string, Record<string, Operation>>;
-  components: { schemas: Record<string, Schema> };
-};
+import {
+  allowedIncludes,
+  bodyOf,
+  choicesOf,
+  fieldAt,
+  hasOperation,
+  requiredIn,
+} from "./helpers/schema.js";
 
 const resources: Resource[] = [
   customers,
@@ -49,57 +29,20 @@ const resources: Resource[] = [
   ),
 ];
 
-const resolve = (schema: Schema): Schema =>
-  schema.$ref === undefined
-    ? schema
-    : (spec.components.schemas[schema.$ref.split("/").at(-1) ?? ""] ?? {});
-
-/** The address with its ids left open, as the spec writes it: `/v1/customers/{}/addresses`. */
-const templateOf = ({ parent, path }: Resource): string =>
+/** The address with its ids left open: `/v1/customers/{}/addresses`. */
+const addressOf = ({ parent, path }: Resource): string =>
   parent === undefined ? path : `${parent.path}/{}${path}`;
-
-const operations = Object.fromEntries(
-  Object.entries(spec.paths).map(([path, operation]) => [
-    path.replace(/\{[^}]+\}/g, "{}"),
-    operation,
-  ]),
-);
-
-function bodyOf(path: string, method: string): Schema {
-  const content = operations[path]?.[method]?.requestBody?.content ?? {};
-
-  return resolve(Object.values(content)[0]?.schema ?? {});
-}
-
-function schemaAt(body: Schema, key: string): Schema | undefined {
-  return key
-    .split(".")
-    .reduce<Schema | undefined>(
-      (schema, part) =>
-        schema === undefined ? undefined : resolve(schema).properties?.[part],
-      body,
-    );
-}
-
-const requiredIn = (schema: Schema, prefix = ""): string[] =>
-  (schema.required ?? []).flatMap((name) => {
-    const inner = resolve(schema.properties?.[name] ?? {});
-
-    return inner.properties === undefined
-      ? [`${prefix}${name}`]
-      : requiredIn(inner, `${prefix}${name}.`);
-  });
 
 for (const resource of resources) {
   const { topic } = resource;
-  const template = templateOf(resource);
+  const address = addressOf(resource);
 
-  test(`${topic} matches the API's spec`, () => {
-    assert.ok(operations[template]?.get, `${template} is not in the spec.`);
+  test(`${topic} matches the API`, () => {
+    assert.ok(hasOperation(address, "get"), `The API has no ${address}.`);
 
     for (const [verb, path, method] of [
-      ["create", template, "post"],
-      ["update", `${template}/{}`, "patch"],
+      ["create", address, "post"],
+      ["update", `${address}/{}`, "patch"],
     ] as const) {
       if (COMMANDS[`${topic}:${verb}`] === undefined || resource.data) {
         continue;
@@ -109,26 +52,24 @@ for (const resource of resources) {
       const fields = fieldsFor(resource, verb);
 
       for (const field of fields) {
-        const schema = schemaAt(body, field.key);
+        const type = fieldAt(body, field.key);
 
-        assert.ok(schema, `${topic}:${verb} has no \`${field.key}\`.`);
+        assert.ok(type, `${topic}:${verb} has no \`${field.key}\`.`);
 
-        if (field.kind === "choice" && schema.enum !== undefined) {
+        if (field.kind === "choice") {
           assert.deepEqual(
             Object.keys(field.options).toSorted(),
-            schema.enum.toSorted(),
+            choicesOf(type).toSorted(),
             `${topic} \`${field.key}\``,
           );
         }
       }
 
-      if (verb === "create" && topic !== "document") {
-        const asked = (field: Field) => field.required === true;
-
+      if (verb === "create" && fields.length > 0) {
         assert.deepEqual(
           requiredIn(body).toSorted(),
           fields
-            .filter(asked)
+            .filter(({ required }) => required === true)
             .map(({ key }) => key)
             .toSorted(),
           `${topic}:create asks for what the API requires`,
@@ -137,11 +78,7 @@ for (const resource of resources) {
     }
 
     if (COMMANDS[`${topic}:get`] !== undefined) {
-      const allowed =
-        operations[`${template}/{}`]?.get?.parameters
-          ?.find(({ name }) => name === "include")
-          ?.description?.split("Allowed: ")[1]
-          ?.split(", ") ?? [];
+      const allowed = allowedIncludes(`${address}/{}`);
 
       for (const name of resource.include ?? []) {
         assert.ok(allowed.includes(name), `${topic}:get includes ${name}`);
@@ -154,7 +91,7 @@ for (const resource of resources) {
   });
 }
 
-test("every action has an address in the spec", () => {
+test("every action has an address in the API", () => {
   for (const id of Object.keys(COMMANDS)) {
     const [topic, verb = ""] = id.split(":");
     const resource = resources.find((candidate) => candidate.topic === topic);
@@ -166,7 +103,12 @@ test("every action has an address in the spec", () => {
       continue;
     }
 
-    assert.ok(operations[`${templateOf(resource)}/{}/${verb}`], id);
+    const address = `${addressOf(resource)}/{}/${verb}`;
+
+    assert.ok(
+      hasOperation(address, "post") || hasOperation(address, "get"),
+      id,
+    );
   }
 });
 

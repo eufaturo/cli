@@ -18,7 +18,6 @@
         "typecheck": "tsc --noEmit",
         "lint:check": "biome check",
         "lint:fix": "biome check --write",
-        "api:fetch": "node scripts/fetch-spec.mjs",
         "api:generate": "node scripts/generate-schema.mjs",
         "api:check": "node scripts/generate-schema.mjs --check",
         "verify": "pnpm run lint:check && pnpm run typecheck && pnpm run api:check && pnpm run build && pnpm run test"

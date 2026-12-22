@@ -27,7 +27,7 @@ export class RecordsApi {
 
   constructor(client: ApiClient) {
     // The typed client wants each address spelled out where it is called; these are built from a
-    // resource's definition, which `test/resources.test.ts` checks against the spec instead.
+    // resource's definition, which `test/resources.test.ts` checks against the types instead.
     this.send = client.request as unknown as Send;
   }
 
