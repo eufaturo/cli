@@ -1,0 +1,118 @@
+---
+
+name: eufaturo-cli
+description: Issues and manages Portuguese invoicing documents on Eufaturo with the `eufaturo` CLI. Use when the user wants to create, issue, pay, correct, cancel or download an invoice, receipt, quote, credit note or transport guide, or to manage customers, products, recurring invoices, sequences, taxes, payment methods, shipping methods or stock on Eufaturo.
+---
+
+# Eufaturo CLI
+
+Run `eufaturo --help` for every command and `eufaturo <command> --help` for one command's flags. Trust those over this page.
+
+## Before anything else
+
+Run `eufaturo auth:status`. It says which company commands use and whether it is `live` or `test`. **Documents issued in a `live` company are real and legally binding.** Tell the user which company you are about to change.
+
+If nobody is signed in, ask the user to run `eufaturo auth`, which needs their browser. In CI, a key goes in `EUFATURO_API_KEY`. Never print a key.
+
+## Ask the user first
+
+These can't be undone and need `--force` when you run them:
+
+- `document:finalize` issues a draft for good.
+- `document:pay` issues a final receipt.
+- `document:cancel` cancels an issued document.
+
+Never pass `--force` to them unless the user asked for that action on that document. Creating a draft is safe: show it, then ask whether to issue it. Never pass a `--*-confirmed` flag to get past a refusal without telling the user what it says.
+
+## Output
+
+You get JSON without asking for it. Pick fields with `--fields=id,name,total.formatted`. Errors are one line of JSON on stderr with a `code`, and `errors` names each refused field. Exit code 4 means signed out, 5 means a value was refused.
+
+Records are found by ID or by name: `eufaturo customer:get "Ana Silva"`. A name two records share is refused with their IDs.
+
+## Amounts and dates
+
+- Flags take amounts with their cents: `--amount=12.50`. JSON takes whole cents: `1250`.
+- Flags take dates as `2026-12-31`. JSON takes `31/12/2026`.
+- `unit_price` is without VAT.
+
+## Issue an invoice
+
+```sh
+eufaturo product:list --fields=id,name,code
+eufaturo document:create --customer="Ana Silva" \
+  --line='{"product_id":"<product id>","name":"Consulting","quantity":2,"unit_price":5000,"tax_id":"IVA_NOR"}'
+eufaturo document:get <id> --fields=status,lines,total.formatted
+eufaturo document:finalize <id> --force
+eufaturo document:download <id> --output=invoice.pdf
+```
+
+A line without a `product_id` is a note with no amounts. Taxes go by code: `IVA_NOR` (normal), `IVA_INT` (intermediate), `IVA_RED` (reduced), `IVA_ISE` (exempt, which also needs an `exemption_code`).
+
+The sequence, payment method and price group default to the company's own. Choose the type with `--type`, such as `quote`, `proforma` or `invoice_receipt`.
+
+## Correct an issued document
+
+An issued document is never edited. Draft a note, then finalize it:
+
+```sh
+eufaturo document:credit-note <id> --all --reason="Wrong price"
+eufaturo document:credit-note <id> --line=<line id>:1 --reason="One unit returned"
+```
+
+Line IDs are in `eufaturo document:get <id> --fields=lines`.
+
+## Commands that take JSON
+
+`document:update`, and `create` and `update` of recurring invoices and shipping methods, take the request in `--data`: inline, `@file.json`, or `-` for stdin. An update sends only what changes.
+
+A recurring invoice is made as a draft, and bills nobody until `recurring-invoice:start`. The IDs for `customer` come from `eufaturo customer:get <customer> --fields=id,price_group.id,currency.id,payment_method.id,language`:
+
+```json recurring-invoice
+{
+    "name": "Website maintenance",
+    "period": "monthly",
+    "billing": "in_advance",
+    "issuing": "draft",
+    "starts_on": "<today or later, as 31/12/2026>",
+    "sequence_id": "<sequence id>",
+    "customer": {
+        "id": "<customer id>",
+        "price_group_id": "<price group id>",
+        "currency_id": "EUR",
+        "payment_method_id": "<payment method id>",
+        "language": "pt"
+    },
+    "lines": [
+        {
+            "line_type": "product",
+            "product_id": "<product id>",
+            "name": "Maintenance",
+            "quantity": 1,
+            "unit_price": 5000,
+            "tax_id": "IVA_NOR"
+        }
+    ]
+}
+```
+
+A shipping method prices by weight in grams, or by order amount in cents:
+
+```json shipping-method
+{
+    "name": { "pt": "Correio", "en": "Mail" },
+    "is_active": true,
+    "type": "shipping",
+    "rate_basis": "weight",
+    "zones": [
+        {
+            "name": "Portugal",
+            "places": [{ "country": "PT" }],
+            "rates": [
+                { "up_to": 2000, "price": 450 },
+                { "up_to": null, "price": 900 }
+            ]
+        }
+    ]
+}
+```

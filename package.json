@@ -9,7 +9,8 @@
     },
     "files": [
         "bin",
-        "dist"
+        "dist",
+        "skills"
     ],
     "scripts": {
         "build": "node scripts/clean.mjs && tsc -p tsconfig.build.json",
@@ -130,6 +131,9 @@
             },
             "unit": {
                 "description": "See units"
+            },
+            "skills": {
+                "description": "Teach coding agents to use this CLI"
             }
         }
     }

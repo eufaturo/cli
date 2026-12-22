@@ -132,6 +132,14 @@ Commands that delete, or that issue something for good, need `--force` when ther
 | `127` | Unknown command                                     |
 | `130` | Interrupted                                         |
 
+### Agent Skills
+
+The `skills:install` command teaches Claude Code, Cursor, Junie, GitHub Copilot and other coding agents to use the CLI:
+
+```sh
+eufaturo skills:install
+```
+
 ## Contributing
 
 Run a command from the source with `pnpm dev`, and every check with `pnpm verify`:

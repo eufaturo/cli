@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { test } from "node:test";
 import { inOrder, renderCommand, runCommand } from "@laravel/baton/testing";
 import { ConfigStore } from "../src/core/config-store.js";
@@ -374,4 +376,202 @@ test("a key that can't view related records still works on the record", async (t
   ]);
 
   assert.match(drafted.error?.message ?? "", /needs a permission/);
+});
+
+const SAMPLE = {
+  id: ID,
+  name: "Sample",
+  display_name: "Sample",
+  type: "invoice",
+  is_active: true,
+};
+
+test("every kind of record can be drawn in a table and on its own", () => {
+  for (const resource of resources) {
+    const row = resource.columns.row(SAMPLE);
+
+    assert.equal(row.length, resource.columns.headers.length, resource.topic);
+    assert.equal(row[0], ID);
+    assert.notEqual(resource.name(SAMPLE), "", resource.topic);
+
+    for (const { label, value } of resource.details(SAMPLE)) {
+      assert.equal(typeof value, "string", `${resource.topic} ${label}`);
+    }
+  }
+});
+
+const vehicle = (is_active: boolean) => ({
+  type: "vehicles",
+  id: ID,
+  attributes: { name: "Van", license_plate: "AA-00-AA", is_active },
+});
+
+test("a person picks a record, what to change and the new value", async (t) => {
+  const api = await fakeApi(t, {
+    "GET /v1/vehicles": page(vehicle(true)),
+    [`GET /v1/vehicles/${ID}`]: { body: { data: vehicle(true) } },
+    [`PATCH /v1/vehicles/${ID}`]: { body: { data: vehicle(false) } },
+  });
+  signIn();
+
+  const shown = await renderCommand(command("vehicle:update"), [], {
+    answers: {
+      Vehicle: 0,
+      "What do you want to update?": ["is_active"],
+      "Active?": false,
+    },
+  });
+
+  assert.equal(shown.exitCode, 0, shown.output);
+  assert.deepEqual(api.received.at(-1)?.body, { is_active: false });
+});
+
+test("a reference is picked by a person, and named by a script", async (t) => {
+  const unit = "01macbn4hg678hfshe3mb3dpz6";
+  const product = {
+    type: "products",
+    id: ID,
+    attributes: { name: "Bread", code: "P1" },
+  };
+  const api = await fakeApi(t, {
+    "GET /v1/taxes": page({
+      type: "taxes",
+      id: "1",
+      attributes: { name: "Taxa Normal" },
+    }),
+    "GET /v1/units": page({
+      type: "units",
+      id: unit,
+      attributes: { name: "Unit", symbol: "un" },
+    }),
+    "GET /v1/price-groups": page({
+      type: "price_groups",
+      id: GROUP,
+      attributes: { name: "Resale" },
+    }),
+    "POST /v1/products": { status: 201, body: { data: product } },
+    [`GET /v1/customers/${ID}`]: { body: { data: customer, included } },
+    [`PATCH /v1/customers/${ID}`]: { body: { data: customer } },
+  });
+  signIn();
+
+  const shown = await renderCommand(command("product:create"), [], {
+    answers: { Name: "Bread", Code: "P1", Type: "service", Tax: 0, Unit: 0 },
+  });
+
+  assert.equal(shown.exitCode, 0, shown.output);
+  assert.deepEqual(api.received.at(-1)?.body, {
+    name: "Bread",
+    code: "P1",
+    type: "service",
+    tax_id: "1",
+    unit_id: unit,
+  });
+
+  await runCommand(command("customer:update"), [ID, "--price-group-id=resale"]);
+
+  assert.deepEqual(api.received.at(-1)?.body, { price_group_id: GROUP });
+});
+
+test("actions run on the record, and restoring takes only an ID", async (t) => {
+  const product = {
+    type: "products",
+    id: ID,
+    attributes: { name: "Bread", code: "1001" },
+  };
+  const api = await fakeApi(t, {
+    "GET /v1/products": page(product),
+    [`GET /v1/products/${ID}`]: { body: { data: product } },
+    [`POST /v1/products/${ID}/archive`]: { status: 204, body: "" },
+    [`POST /v1/customers/${ID}/restore`]: { status: 204, body: "" },
+    [`GET /v1/customers/${ID}`]: { body: { data: customer } },
+  });
+  signIn();
+
+  const refused = await runCommand(command("product:archive"), [ID]);
+
+  assert.equal(refused.error?.code, "force_required");
+
+  // A code that is all digits is still a code.
+  const shown = await renderCommand(command("product:archive"), ["1001"], {
+    answers: { "Archive product `Bread`?": true },
+  });
+
+  assert.equal(shown.exitCode, 0, shown.output);
+  assert.match(shown.output, /Product `?Bread`? archived\./);
+
+  const unnamed = await runCommand(command("customer:restore"));
+
+  assert.match(unnamed.error?.message ?? "", /by ID/);
+
+  const restored = await runCommand(command("customer:restore"), [ID]);
+
+  assert.equal(restored.exitCode, 0, restored.stderr);
+  assert.ok(
+    api.received.some(
+      ({ route }) => route === `POST /v1/customers/${ID}/restore`,
+    ),
+  );
+});
+
+test("JSON comes inline or from a file, and says what is wrong with it", async (t) => {
+  const api = await fakeApi(t, {
+    "POST /v1/shipping-methods": {
+      status: 201,
+      body: {
+        data: {
+          type: "shipping_methods",
+          id: "s",
+          attributes: { name: { pt: "Correio", en: "Mail" } },
+        },
+      },
+    },
+  });
+  signIn();
+
+  const create = (...flags: string[]) =>
+    runCommand(command("shipping-method:create"), flags);
+  const file = join(process.env.HOME ?? "", "method.json");
+
+  writeFileSync(file, '{"type":"pickup"}');
+
+  const run = await create(`--data=@${file}`);
+
+  assert.equal(run.exitCode, 0, run.stderr);
+  assert.deepEqual(api.received.at(-1)?.body, { type: "pickup" });
+
+  for (const [flags, message] of [
+    [[], /with --data/],
+    [["--data={"], /not valid JSON/],
+    [["--data=[1]"], /must be a JSON object/],
+    [["--data=@/nowhere.json"], /Could not read/],
+  ] as const) {
+    const wrong = await create(...flags);
+
+    assert.equal(wrong.exitCode, 2);
+    assert.match(wrong.error?.message ?? "", message);
+  }
+});
+
+test("a record that isn't there says so", async (t) => {
+  await fakeApi(t, { "GET /v1/brands": page() });
+  signIn();
+
+  const named = await runCommand(command("brand:get"), ["Acme"]);
+
+  assert.equal(named.error?.code, "resource_not_found");
+
+  const picked = await renderCommand(command("brand:get"));
+
+  assert.match(picked.output, /There are no brands yet\./);
+});
+
+test("says so when Eufaturo can't be reached", async (t) => {
+  await fakeApi(t, {});
+  process.env.EUFATURO_API_URL = "http://127.0.0.1:1";
+  signIn();
+
+  const run = await runCommand(command("brand:list"));
+
+  assert.equal(run.error?.code, "connection_failed");
 });

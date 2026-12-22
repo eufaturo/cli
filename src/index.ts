@@ -20,6 +20,7 @@ import {
   restoreCommand,
   updateCommand,
 } from "./commands/resource/index.js";
+import SkillsInstall from "./commands/skills/install.js";
 import type { Resource } from "./core/resource.js";
 import { customerAddresses, customers } from "./resources/customers.js";
 import { documents, recurringInvoices } from "./resources/documents.js";
@@ -66,6 +67,7 @@ export const COMMANDS: Commands = {
   "auth:status": AuthStatus,
   "auth:switch": AuthSwitch,
   completions: Completions,
+  "skills:install": SkillsInstall,
 
   ...restorable(customers),
   "customer:list": listCommand(customers, [

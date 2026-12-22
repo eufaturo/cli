@@ -339,3 +339,167 @@ test("dates and amounts are read without guessing", () => {
   assert.throws(() => cents("12"));
   assert.equal(today(new Date("2026-07-01T23:30:00Z")), "2026-07-02");
 });
+
+test("cancelling asks for a reason, then for a yes", async (t) => {
+  const api = await fakeApi(t, {
+    [`GET /v1/documents/${ID}`]: shown,
+    [`POST /v1/documents/${ID}/cancel`]: {
+      status: 201,
+      body: { data: invoice },
+    },
+  });
+  signIn();
+
+  const unsaid = await runCommand(command("document:cancel"), [ID, "--force"]);
+
+  assert.equal(unsaid.exitCode, 5);
+
+  const unforced = await runCommand(command("document:cancel"), [
+    ID,
+    "--reason=Issued twice",
+  ]);
+
+  assert.equal(unforced.error?.code, "force_required");
+  assert.ok(!api.received.some(({ route }) => route.startsWith("POST")));
+
+  const cancelled = await renderCommand(command("document:cancel"), [ID], {
+    answers: {
+      Reason: "Issued twice",
+      [`Cancel invoice 2026/3 \`${ID}\`? This can't be undone.`]: true,
+    },
+  });
+
+  assert.equal(cancelled.exitCode, 0, cancelled.output);
+  assert.match(cancelled.output, /Invoice 2026\/3 .* cancelled\./);
+  assert.deepEqual(api.received.at(-1)?.body, { reason: "Issued twice" });
+});
+
+test("a person picks the document and the lines to correct", async (t) => {
+  const api = await fakeApi(t, {
+    "GET /v1/documents": page(invoice),
+    [`GET /v1/documents/${ID}`]: shown,
+    "GET /v1/sequences": sequences,
+    [`POST /v1/documents/${ID}/debit-note`]: {
+      status: 201,
+      body: { data: { ...invoice, id: "n" } },
+    },
+  });
+  signIn();
+
+  const unsaid = await runCommand(command("document:debit-note"), [ID]);
+
+  assert.match(unsaid.error?.message ?? "", /--line or --all/);
+
+  const drafted = await renderCommand(command("document:debit-note"), [], {
+    answers: { Document: 0, "Lines to correct": ["l1"] },
+  });
+
+  assert.equal(drafted.exitCode, 0, drafted.output);
+  assert.match(drafted.output, /Draft debit note `?n`? created\./);
+  assert.partialDeepStrictEqual(api.received.at(-1)?.body, {
+    lines: [{ source_line_id: "l1", quantity: 2 }],
+  });
+});
+
+test("a person builds a document line by line", async (t) => {
+  const api = await fakeApi(t, {
+    "GET /v1/customers": page({
+      type: "customers",
+      id: CUSTOMER,
+      attributes: { name: "Ana" },
+    }),
+    [`GET /v1/customers/${CUSTOMER}`]: {
+      body: {
+        data: {
+          type: "customers",
+          id: CUSTOMER,
+          attributes: { name: "Ana", language: "pt" },
+          relationships: {
+            priceGroup: { data: { type: "price_groups", id: "grp_1" } },
+            currency: { data: { type: "currencies", id: "28" } },
+            paymentMethod: { data: { type: "payment_methods", id: "pay_1" } },
+          },
+        },
+      },
+    },
+    "GET /v1/products": page({
+      type: "products",
+      id: "prd_1",
+      attributes: { name: "Bread" },
+    }),
+    "GET /v1/taxes": page({
+      type: "taxes",
+      id: "1",
+      attributes: { name: "Taxa Normal" },
+    }),
+    "GET /v1/sequences": sequences,
+    "POST /v1/documents": { status: 201, body: { data: invoice } },
+  });
+  signIn();
+
+  const made = await renderCommand(command("document:create"), [], {
+    answers: {
+      Type: "quote",
+      Customer: 0,
+      Product: 0,
+      Quantity: "1,5",
+      "Unit price, without VAT": "12.50",
+      Tax: 0,
+      "Add another line?": false,
+    },
+  });
+
+  assert.equal(made.exitCode, 0, made.output);
+  assert.partialDeepStrictEqual(api.received.at(-1)?.body, {
+    type: "quote",
+    lines: [
+      {
+        line_type: "product",
+        product_id: "prd_1",
+        name: "Bread",
+        quantity: 1.5,
+        unit_price: 1250,
+        tax_id: "1",
+      },
+    ],
+  });
+
+  const lineless = await runCommand(command("document:create"), [
+    `--customer=${CUSTOMER}`,
+  ]);
+
+  assert.match(lineless.error?.message ?? "", /--line/);
+});
+
+test("lists the documents related to one", async (t) => {
+  await fakeApi(t, {
+    [`GET /v1/documents/${ID}/related`]: page({
+      ...invoice,
+      id: "r",
+      attributes: { type: "receipt", document_number: 1 },
+    }),
+  });
+  signIn();
+
+  const run = await runCommand(command("document:related"), [ID]);
+
+  assert.partialDeepStrictEqual(run.json, [{ id: "r", type: "receipt" }]);
+});
+
+test("a document with nothing due is not paid again", async (t) => {
+  await fakeApi(t, {
+    [`GET /v1/documents/${ID}`]: {
+      body: {
+        data: {
+          ...invoice,
+          attributes: { ...invoice.attributes, total_due: money(0) },
+        },
+      },
+    },
+  });
+  signIn();
+
+  const run = await runCommand(command("document:pay"), [ID, "--force"]);
+
+  assert.match(run.error?.message ?? "", /nothing left to pay/);
+});
