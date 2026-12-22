@@ -4,7 +4,11 @@ import { companyFlag } from "../../core/command.js";
 import { DocumentCommand } from "../../core/document-command.js";
 import { textOf } from "../../core/records.js";
 import { pathOf } from "../../core/resource-command.js";
-import { documentName, documents } from "../../resources/documents.js";
+import {
+  documentInSentence,
+  documentName,
+  documents,
+} from "../../resources/documents.js";
 
 const CONFIRMATIONS = [
   "clock_confirmed",
@@ -56,7 +60,7 @@ export default class DocumentFinalize extends DocumentCommand {
 
     await this.confirmPermanent(
       ui,
-      `Finalize ${documentName(draft).toLowerCase()} \`${draft.id}\` for ${textOf(draft.total)}`,
+      `Finalize ${documentInSentence(draft)} \`${draft.id}\` for ${textOf(draft.total)}`,
       flags,
     );
 

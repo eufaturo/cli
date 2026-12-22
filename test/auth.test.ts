@@ -7,7 +7,7 @@ import AuthStatus from "../src/commands/auth/status.js";
 import AuthSwitch from "../src/commands/auth/switch.js";
 import Auth from "../src/commands/auth.js";
 import { ConfigStore } from "../src/core/config-store.js";
-import { account, deviceCode, fakeApi } from "./helpers/api.js";
+import { account, command, deviceCode, fakeApi } from "./helpers/api.js";
 
 const START = "POST /cli/device-codes";
 const TOKEN = "POST /cli/device-codes/token";
@@ -231,4 +231,17 @@ test("logout warns when the key could not be revoked", async (t) => {
 
   assert.match(run.output, /could not be revoked/);
   assert.deepEqual(new ConfigStore().accounts(), []);
+});
+
+test("a key from the environment still says which kind of company it is for", async (t) => {
+  await fakeApi(t, {});
+  process.env.EUFATURO_API_KEY = "ek_test_env";
+
+  const { json } = await runCommand(command("auth:status"));
+
+  assert.deepEqual(json, {
+    source: "environment",
+    environment: "test",
+    accounts: [],
+  });
 });

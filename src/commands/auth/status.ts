@@ -3,6 +3,7 @@ import {
   accountOutput,
   currentAccount,
   environmentLabel,
+  environmentOf,
 } from "../../core/accounts.js";
 import { EufaturoCommand } from "../../core/command.js";
 import { API_KEY_ENV_VAR, apiKeyFromEnvironment } from "../../core/settings.js";
@@ -17,7 +18,9 @@ export default class AuthStatus extends EufaturoCommand {
   async run(): Promise<void> {
     const { flags } = await this.parse(AuthStatus);
     const ui = this.open("Sign-in Status", flags);
-    const usesEnvironment = apiKeyFromEnvironment() !== null;
+    const key = apiKeyFromEnvironment();
+    const usesEnvironment = key !== null;
+    const environment = key === null ? undefined : environmentOf(key);
     const accounts = this.store.accounts();
 
     if (!usesEnvironment && accounts.length === 0) {
@@ -29,6 +32,7 @@ export default class AuthStatus extends EufaturoCommand {
 
     this.respond({
       source: usesEnvironment ? "environment" : "config",
+      ...(environment === undefined ? {} : { environment }),
       accounts: accounts.map((account) => ({
         ...accountOutput(account),
         current: isCurrent(account.company.id),
@@ -36,7 +40,9 @@ export default class AuthStatus extends EufaturoCommand {
     });
 
     if (usesEnvironment) {
-      ui.info(`Commands use the key in \`${API_KEY_ENV_VAR}\`.`);
+      ui.info(
+        `Commands use the key in \`${API_KEY_ENV_VAR}\`${environment === undefined ? "" : ` (${environmentLabel({ environment })})`}.`,
+      );
     }
 
     if (accounts.length > 0) {

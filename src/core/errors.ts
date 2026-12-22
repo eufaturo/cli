@@ -14,6 +14,7 @@ export type ErrorCode =
   | "unreadable_response"
   | "connection_failed"
   | "outcome_unknown"
+  | "rate_limited"
   | "update_unavailable"
   | "update_failed";
 

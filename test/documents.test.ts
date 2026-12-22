@@ -170,6 +170,8 @@ test("finalizing needs a yes, or --force", async (t) => {
 
   const sandbox = account("cmp_2", "Padaria Central (Training)");
 
+  assert.match(refused.error?.message ?? "", /^Finalize invoice 2026\/3 /);
+
   new ConfigStore().save({ ...sandbox, environment: "test" });
 
   const training = await runCommand(command("document:finalize"), [ID]);
@@ -524,4 +526,51 @@ test("a document with nothing due is not paid again", async (t) => {
   const run = await runCommand(command("document:pay"), [ID, "--force"]);
 
   assert.match(run.error?.message ?? "", /nothing left to pay/);
+});
+
+test("an invoice receipt says how it was paid, for its whole total", async (t) => {
+  const draft = { ...invoice, attributes: { ...invoice.attributes } };
+  const api = await fakeApi(t, {
+    "POST /v1/documents": { status: 201, body: { data: draft } },
+    [`PATCH /v1/documents/${ID}`]: { body: { data: draft } },
+    "GET /v1/payment-methods": page(
+      { type: "payment_methods", id: "cash", attributes: { name: "Cash" } },
+      {
+        type: "payment_methods",
+        id: "card",
+        attributes: { name: "Card", is_default: true },
+      },
+    ),
+  });
+  signIn();
+
+  const data = {
+    sequence_id: "s",
+    customer: { id: "c" },
+    lines: [{ line_type: "note", name: "Hi" }],
+  };
+  const make = (...argv: string[]) =>
+    runCommand(command("document:create"), [
+      `--data=${JSON.stringify(data)}`,
+      ...argv,
+    ]);
+
+  const run = await make("--type=invoice_receipt");
+
+  assert.equal(run.exitCode, 0, run.stderr);
+  assert.equal(api.received.at(-1)?.route, `PATCH /v1/documents/${ID}`);
+  assert.deepEqual(api.received.at(-1)?.body, {
+    payment_methods: [{ payment_method_id: "card", amount: 2460 }],
+  });
+
+  await make("--type=invoice_receipt", "--payment-method-id=Cash");
+  assert.deepEqual(api.received.at(-1)?.body, {
+    payment_methods: [{ payment_method_id: "cash", amount: 2460 }],
+  });
+
+  const sent = api.received.length;
+  const refused = await make("--type=invoice", "--payment-method-id=Cash");
+
+  assert.equal(refused.error?.code, "invalid_input");
+  assert.equal(api.received.length, sent);
 });

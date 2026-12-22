@@ -21,10 +21,11 @@ import {
   today,
 } from "../../core/input.js";
 import { type FlatRecord, recordIn, textOf } from "../../core/records.js";
+import { pathOf } from "../../core/resource-command.js";
 import { customers } from "../../resources/customers.js";
-import { documentName, documents } from "../../resources/documents.js";
+import { documentInSentence, documents } from "../../resources/documents.js";
 import { products } from "../../resources/products.js";
-import { taxes } from "../../resources/settings.js";
+import { paymentMethods, taxes } from "../../resources/settings.js";
 
 type Line = Record<string, unknown>;
 
@@ -61,6 +62,10 @@ export default class DocumentCreate extends DocumentCommand {
     observations: Flags.string({
       description: "Notes printed on the document",
     }),
+    "payment-method-id": Flags.string({
+      description:
+        "How an invoice receipt was paid, by ID or name. Default: the default one",
+    }),
     ...dataFlag,
   };
 
@@ -87,6 +92,15 @@ export default class DocumentCreate extends DocumentCommand {
           })
         : "invoice");
 
+    const isPaid = type === "invoice_receipt";
+
+    if (flags["payment-method-id"] !== undefined && !isPaid) {
+      throw new EufaturoError(
+        "Only an invoice receipt is paid as it is issued. Pay other documents with `eufaturo document:pay`.",
+        { code: "invalid_input", exitCode: 2 },
+      );
+    }
+
     const customer =
       flags.customer === undefined && data.customer !== undefined
         ? data.customer
@@ -104,7 +118,19 @@ export default class DocumentCreate extends DocumentCommand {
     const lines =
       given.length > 0 ? given : (data.lines ?? (await this.askLines(ui, api)));
 
-    const document = await ui.spin("Creating document...", async () =>
+    // Chosen before the draft exists, so that a wrong name leaves nothing behind.
+    const method =
+      isPaid && data.payment_methods === undefined
+        ? await this.chosenOrDefault(
+            ui,
+            api,
+            paymentMethods,
+            "payment-method-id",
+            flags["payment-method-id"],
+          )
+        : undefined;
+
+    const draft = await ui.spin("Creating document...", async () =>
       api.create(documents.path, {
         ...data,
         type,
@@ -130,10 +156,22 @@ export default class DocumentCreate extends DocumentCommand {
       }),
     );
 
+    // What was paid is the total, which only the API works out.
+    const document =
+      method === undefined
+        ? draft
+        : await ui.spin("Adding payment...", () =>
+            api.update(pathOf(documents.path, draft.id), {
+              payment_methods: [
+                { payment_method_id: method, amount: totalOf(draft) },
+              ],
+            }),
+          );
+
     this.respond(document);
 
     ui.success(
-      `Draft ${documentName(document).toLowerCase()} \`${document.id}\` created, for ${textOf(document.total)}.`,
+      `Draft ${documentInSentence(document)} \`${document.id}\` created, for ${textOf(document.total)}.`,
     );
     ui.info(`Issue it with \`eufaturo document:finalize ${document.id}\`.`);
   }
@@ -182,6 +220,9 @@ export default class DocumentCreate extends DocumentCommand {
     return lines;
   }
 }
+
+const totalOf = (document: FlatRecord): number =>
+  Number((document.total as { in_cents?: unknown } | null)?.in_cents ?? 0);
 
 /** A line that sells nothing is a note, so its type only has to be said when it's neither. */
 const lineFrom = (line: Line): Line => ({

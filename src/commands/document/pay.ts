@@ -7,7 +7,11 @@ import { EufaturoError } from "../../core/errors.js";
 import { apiDate, cents, today } from "../../core/input.js";
 import type { FlatRecord } from "../../core/records.js";
 import { pathOf } from "../../core/resource-command.js";
-import { documentName, documents } from "../../resources/documents.js";
+import {
+  documentInSentence,
+  documentName,
+  documents,
+} from "../../resources/documents.js";
 import { paymentMethods } from "../../resources/settings.js";
 
 type Money = { in_cents?: unknown; currency?: unknown };
@@ -64,7 +68,7 @@ export default class DocumentPay extends DocumentCommand {
 
     await this.confirmPermanent(
       ui,
-      `Issue a receipt for ${(amount / 100).toFixed(2)} ${currencyOf(document)} on ${documentName(document).toLowerCase()} \`${document.id}\``,
+      `Issue a receipt for ${(amount / 100).toFixed(2)} ${currencyOf(document)} on ${documentInSentence(document)} \`${document.id}\``,
       flags,
     );
 

@@ -42,7 +42,8 @@ export function noteCommand(kind: "credit" | "debit") {
         multiple: true,
       }),
       reason: Flags.string({
-        description: "Why the note corrects the document",
+        description:
+          "Why the note corrects the document. It needs one before it is finalized",
       }),
       ...sequenceFlag,
       ...dateFlag,

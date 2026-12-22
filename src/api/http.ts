@@ -10,6 +10,10 @@ const RETRY_AFTER_MS = [500, 1_500];
 /** How long to wait for an earlier try that Eufaturo is still working on. */
 const STILL_RUNNING_MS = 30_000;
 
+/** How often to wait out the limit on requests a minute, and the longest it is worth waiting. */
+const LIMIT_WAITS = 2;
+const LONGEST_LIMIT_WAIT_S = 60;
+
 export const IDEMPOTENCY_HEADER = "Idempotency-Key";
 
 /**
@@ -20,6 +24,7 @@ export async function request(input: Request): Promise<Response> {
   const repeatable = input.headers.has(IDEMPOTENCY_HEADER);
   let failures = 0;
   let waitUntil = 0;
+  let limitWaits = 0;
 
   for (;;) {
     let response: Response;
@@ -49,6 +54,16 @@ export async function request(input: Request): Promise<Response> {
 
       failures += 1;
       await sleep(wait);
+
+      continue;
+    }
+
+    // Turned away before anything was done, so any request can be sent again.
+    const limited = limitWaitOf(response);
+
+    if (limited !== null && limitWaits < LIMIT_WAITS) {
+      limitWaits += 1;
+      await sleep(limited * 1_000);
 
       continue;
     }
@@ -114,6 +129,16 @@ function mayHaveArrived(error: unknown): boolean {
     name === "TimeoutError" ||
     BROKEN_CONNECTION.has((cause as { code?: string } | undefined)?.code ?? "")
   );
+}
+
+function limitWaitOf(response: Response): number | null {
+  const seconds = Number(response.headers.get("Retry-After") ?? Number.NaN);
+
+  return response.status === 429 &&
+    seconds >= 0 &&
+    seconds <= LONGEST_LIMIT_WAIT_S
+    ? seconds
+    : null;
 }
 
 const isStillRunning = (response: Response): boolean =>

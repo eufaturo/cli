@@ -11,6 +11,7 @@ const CODES: Record<number, ErrorCode> = {
   401: "auth_required",
   404: "resource_not_found",
   422: "validation_failed",
+  429: "rate_limited",
 };
 
 const EXITS: Record<number, number> = {
@@ -53,6 +54,10 @@ function textOf({ detail, title }: JsonApiError): string | undefined {
 }
 
 function messageFor(status: number, errors: JsonApiError[]): string {
+  if (status === 429) {
+    return "Too many requests in the last minute. Wait a moment and try again.";
+  }
+
   const message = errors[0] === undefined ? undefined : textOf(errors[0]);
 
   return message ?? `Eufaturo answered with HTTP ${status}.`;

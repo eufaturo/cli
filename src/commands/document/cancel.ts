@@ -3,7 +3,11 @@ import { Args, Flags } from "@oclif/core";
 import { companyFlag } from "../../core/command.js";
 import { DocumentCommand } from "../../core/document-command.js";
 import { pathOf } from "../../core/resource-command.js";
-import { documentName, documents } from "../../resources/documents.js";
+import {
+  documentInSentence,
+  documentName,
+  documents,
+} from "../../resources/documents.js";
 
 export default class DocumentCancel extends DocumentCommand {
   static override description = "Cancel a finalized document";
@@ -44,7 +48,7 @@ export default class DocumentCancel extends DocumentCommand {
       if (!confirmed) {
         await this.confirmPermanent(
           ui,
-          `Cancel ${documentName(before).toLowerCase()} \`${before.id}\``,
+          `Cancel ${documentInSentence(before)} \`${before.id}\``,
           flags,
         );
         confirmed = true;

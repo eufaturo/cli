@@ -77,3 +77,32 @@ test("reading carries no key, and is not sent again", async (t) => {
   assert.equal(api.received.length, 1);
   assert.equal(api.received[0]?.idempotencyKey, undefined);
 });
+
+test("waits out a rate limit, then sends the same request again", async (t) => {
+  const limited = { status: 429, headers: { "Retry-After": "0" } };
+  const api = await fakeApi(t, {
+    [CREATE]: [limited, { drop: true }, limited, made],
+    "GET /v1/brands": limited,
+  });
+  signIn();
+
+  const run = await create();
+
+  assert.equal(run.exitCode, 0, run.stderr);
+  assert.equal(api.received.length, 4);
+  assert.equal(new Set(api.received.map((r) => r.idempotencyKey)).size, 1);
+
+  const list = await runCommand(command("brand:list"));
+
+  assert.equal(list.error?.code, "rate_limited");
+  assert.equal(api.received.length, 7);
+});
+
+test("does not sit through a long rate limit", async (t) => {
+  await fakeApi(t, {
+    [CREATE]: { status: 429, headers: { "Retry-After": "3600" } },
+  });
+  signIn();
+
+  assert.equal((await create()).error?.code, "rate_limited");
+});

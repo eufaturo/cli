@@ -68,6 +68,12 @@ export function currentAccount(store: ConfigStore, wanted?: string): Account {
   return account;
 }
 
+/** The API doesn't say whose key it is, but the key itself says which environment. */
+export const environmentOf = (
+  key: string,
+): Account["environment"] | undefined =>
+  /^ek_(live|test)_/.exec(key)?.[1] as Account["environment"] | undefined;
+
 /** Where a change is about to happen, as a person would say it. */
 export function whereabouts(store: ConfigStore, wanted?: string): string {
   const key = apiKeyFromEnvironment();
@@ -78,10 +84,7 @@ export function whereabouts(store: ConfigStore, wanted?: string): string {
     return `\`${account.company.name}\` (${environmentLabel(account)})`;
   }
 
-  // The API doesn't say whose key it is, but the key itself says which environment.
-  const environment = /^ek_(live|test)_/.exec(key)?.[1] as
-    | Account["environment"]
-    | undefined;
+  const environment = environmentOf(key);
   const company = `the company of \`${API_KEY_ENV_VAR}\``;
 
   return environment === undefined

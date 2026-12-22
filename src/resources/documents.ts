@@ -14,6 +14,13 @@ export const documentName = (document: FlatRecord): string =>
     ? words(document.type)
     : `${words(document.type)} ${textOf(document.sequence_number)}`.trim();
 
+/** `invoice FT 2026/3`, for the middle of a sentence. Its number keeps its capitals. */
+export const documentInSentence = (document: FlatRecord): string => {
+  const name = documentName(document);
+
+  return name.charAt(0).toLowerCase() + name.slice(1);
+};
+
 const lineText = (line: FlatRecord): string => {
   const quantity = textOf(line.quantity);
 
