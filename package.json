@@ -3,6 +3,13 @@
     "version": "0.0.0",
     "private": true,
     "description": "Eufaturo from the terminal, for people and coding agents",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/eufaturo/cli.git"
+    },
+    "publishConfig": {
+        "access": "public"
+    },
     "type": "module",
     "bin": {
         "eufaturo": "./bin/run.js"
@@ -14,6 +21,7 @@
     ],
     "scripts": {
         "build": "node scripts/clean.mjs && tsc -p tsconfig.build.json",
+        "prepack": "pnpm run build",
         "dev": "tsx bin/dev.ts",
         "test": "tsx --test 'test/**/*.test.ts'",
         "typecheck": "tsc --noEmit",
