@@ -186,8 +186,8 @@ test("lists the sign-ins of every host, and marks the one in use", async (t) => 
 
   const { output } = await renderCommand(command("auth:status"));
 
-  assert.match(output, /Host/);
-  assert.match(output, /api\.example\.com/);
+  assert.match(output, /Production on api\.eufaturo\.pt/);
+  assert.match(output, /Production on api\.example\.com/);
   assert.doesNotMatch(output, /ek_live_|Commands have no company/);
 });
 

@@ -249,3 +249,25 @@ test("a key from the environment still says which kind of company it is for", as
     accounts: [],
   });
 });
+
+test("status shows names and IDs in full, even in a narrow terminal", async (t) => {
+  await fakeApi(t, {});
+
+  const id = "01macbn6n5fwjewq2w3e4r5t6y";
+  const name = "Padaria Central do Bairro Alto, Lda (Training)";
+
+  new ConfigStore().save(account("cmp_1", "Oficina"));
+  new ConfigStore().save({
+    ...account(id, name),
+    environment: "test",
+    expires_at: "2027-03-22T10:00:00Z",
+  });
+
+  const { output } = await renderCommand(AuthStatus, [], { columns: 60 });
+  const words = output.replace(/[\s│]+/g, " ");
+
+  assert.ok(words.includes(`In use ${name} ${id}`), output);
+  assert.match(words, /Sandbox Key expires 2027-03-22/);
+  assert.match(words, /Signed in Oficina cmp_1 Production Key never expires/);
+  assert.ok(!output.includes("…"), output);
+});

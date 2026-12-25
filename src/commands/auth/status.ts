@@ -57,24 +57,19 @@ export default class AuthStatus extends EufaturoCommand {
     if (accounts.length > 0) {
       const elsewhere = accounts.some((account) => account.host !== host);
 
-      ui.table({
-        headers: [
-          "Company",
-          "ID",
-          "Environment",
-          ...(elsewhere ? ["Host"] : []),
-          "Key expires",
-          "Current",
-        ],
-        rows: accounts.map((account) => [
-          account.company.name,
-          account.company.id,
-          environmentLabel(account),
-          ...(elsewhere ? [new URL(account.host).host] : []),
-          account.expires_at?.slice(0, 10) ?? "Never",
-          account.current ? "Yes" : "",
-        ]),
-      });
+      // Not a table, which cuts off what tells a company from its sandbox.
+      ui.details(
+        accounts.map((account) => ({
+          label: account.current ? "In use" : "Signed in",
+          value: [
+            { value: account.company.name, suffix: account.company.id },
+            `${environmentLabel(account)}${elsewhere ? ` on ${new URL(account.host).host}` : ""}`,
+            account.expires_at === null
+              ? "Key never expires"
+              : `Key expires ${account.expires_at.slice(0, 10)}`,
+          ],
+        })),
+      );
     }
 
     if (!usesEnvironment && !accounts.some(({ current }) => current)) {
