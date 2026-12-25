@@ -29,9 +29,9 @@ export abstract class EufaturoCommand extends BaseCommand {
   /** The only place a newer version is mentioned: to a person at a terminal, under the title. */
   override open(...[title, flags]: Parameters<BaseCommand["open"]>): Ui {
     const ui = super.open(title, flags);
-    const release = this.isInteractive ? releaseOf(this.config) : null;
-    const newer =
-      release === null ? null : updateNotice(this.config.cacheDir, release);
+    const newer = this.isInteractive
+      ? updateNotice(this.config.cacheDir, releaseOf(this.config))
+      : null;
 
     if (newer !== null) {
       ui.info(

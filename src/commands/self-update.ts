@@ -22,14 +22,6 @@ export default class SelfUpdate extends BaseCommand {
     const ui = this.open("Update Eufaturo CLI", flags);
     const { bin } = this.config;
     const release = releaseOf(this.config);
-
-    if (release === null) {
-      throw new EufaturoError(
-        "This copy of the CLI was not installed from npm, so there is nothing to update it from.",
-        { code: "update_unavailable" },
-      );
-    }
-
     const previous = release.current;
     const latest = await ui.spin("Looking for a newer version...", () =>
       latestVersion(release),

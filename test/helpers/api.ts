@@ -77,6 +77,9 @@ export async function fakeApi(
   process.env.HOME = home;
   process.env.USERPROFILE = home;
   process.env.EUFATURO_API_URL = url;
+  process.env.EUFATURO_CACHE_DIR = join(home, "cache");
+  // Nothing answers here, so no test looks for a newer version on the real npm.
+  process.env.EUFATURO_NPM_REGISTRY = "http://127.0.0.1:9";
   delete process.env.EUFATURO_API_KEY;
 
   t.after(() => {

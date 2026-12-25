@@ -15,21 +15,13 @@ export type Release = {
 
 const DEFAULT_REGISTRY = "https://registry.npmjs.org";
 
-/**
- * Null while the package is private: until its name is ours on npm, whatever is published there
- * under it is somebody else's.
- */
-export function releaseOf(config: Config): Release | null {
-  const registry = config.scopedEnvVar("NPM_REGISTRY");
-
-  if (registry === undefined && config.pjson.private === true) {
-    return null;
-  }
+export function releaseOf(config: Config): Release {
+  const registry = config.scopedEnvVar("NPM_REGISTRY") ?? DEFAULT_REGISTRY;
 
   return {
     name: config.name,
     current: config.version,
-    url: `${(registry ?? DEFAULT_REGISTRY).replace(/\/+$/, "")}/${config.name.replace("/", "%2f")}/latest`,
+    url: `${registry.replace(/\/+$/, "")}/${config.name.replace("/", "%2f")}/latest`,
   };
 }
 

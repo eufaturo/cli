@@ -46,3 +46,7 @@ pnpm verify
 ```
 
 The API types in `src/api/schema.ts` are generated from Eufaturo's published OpenAPI spec. `pnpm verify` pulls the spec once a day, keeps it in `.cache`, and says when the types are behind. To update them, run `pnpm api:generate`.
+
+## License
+
+The Eufaturo CLI is open source, under the [MIT license](LICENSE).

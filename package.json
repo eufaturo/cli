@@ -1,8 +1,8 @@
 {
     "name": "@eufaturo/cli",
-    "version": "0.0.0",
-    "private": true,
+    "version": "0.1.0",
     "description": "Eufaturo from the terminal, for people and coding agents",
+    "license": "MIT",
     "repository": {
         "type": "git",
         "url": "git+https://github.com/eufaturo/cli.git"

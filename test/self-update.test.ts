@@ -18,7 +18,9 @@ import { ConfigStore } from "../src/core/config-store.js";
 import { installCommand, installerOf, isNewer } from "../src/core/updates.js";
 import { account, command, fakeApi, page } from "./helpers/api.js";
 
-const NAME = "@eufaturo/cli";
+const { name: NAME, version: CURRENT } = JSON.parse(
+  readFileSync(new URL("../package.json", import.meta.url), "utf8"),
+) as { name: string; version: string };
 const LATEST = "GET /@eufaturo%2fcli/latest";
 
 async function registry(t: TestContext, version: string) {
@@ -28,7 +30,6 @@ async function registry(t: TestContext, version: string) {
   });
 
   process.env.EUFATURO_NPM_REGISTRY = api.url;
-  process.env.EUFATURO_CACHE_DIR = join(homedir(), "cache");
   new ConfigStore().save(account("c1", "Padaria"));
 
   return api;
@@ -71,7 +72,7 @@ test("updates with the installer it came from, then its agent skills", async (t)
   const { json } = await runCommand(command("self-update"));
 
   assert.deepEqual(json, {
-    previous: "0.0.0",
+    previous: CURRENT,
     latest: "9.0.0",
     current: "9.0.0",
     updated: true,
@@ -106,16 +107,16 @@ test("says why it could not update", async (t) => {
 
 test("notices when another copy is the one that runs", async (t) => {
   await registry(t, "9.0.0");
-  installed(t, { version: "0.0.0" });
+  installed(t, { version: CURRENT });
 
   const { error } = await runCommand(command("self-update"));
 
   assert.equal(error?.code, "update_failed");
-  assert.match(error?.message ?? "", /still runs 0\.0\.0/);
+  assert.ok(error?.message.includes(`still runs ${CURRENT}`));
 });
 
 test("leaves the latest version alone, and refuses one that is not a version", async (t) => {
-  await registry(t, "0.0.0");
+  await registry(t, CURRENT);
 
   const { json } = await runCommand(command("self-update"));
 
@@ -126,17 +127,6 @@ test("leaves the latest version alone, and refuses one that is not a version", a
   const { error } = await runCommand(command("self-update"));
 
   assert.equal(error?.code, "unreadable_response");
-});
-
-test("a private package never asks npm", async (t) => {
-  await registry(t, "9.0.0");
-  delete process.env.EUFATURO_NPM_REGISTRY;
-
-  const { error } = await runCommand(command("self-update"));
-
-  assert.equal(error?.code, "update_unavailable");
-  await renderCommand(command("customer:list"));
-  assert.equal(existsSync(process.env.EUFATURO_CACHE_DIR ?? ""), false);
 });
 
 test("mentions a newer version once a day, and only to a person", async (t) => {
