@@ -5960,7 +5960,7 @@ export interface operations {
                         /** @description The id of one of the company's price groups. */
                         price_group_id: string;
                         /**
-                         * @description The price in cents, without VAT unless `prices_include_vat` is true.
+                         * @description The price in cents, without VAT unless the product's `prices_include_vat` is true.
                          * @example 1250
                          */
                         price: number;
@@ -6089,7 +6089,7 @@ export interface operations {
                         /** @description The id of one of the company's price groups. */
                         price_group_id: string;
                         /**
-                         * @description The price in cents, without VAT unless `prices_include_vat` is true.
+                         * @description The price in cents, without VAT unless the product's `prices_include_vat` is true.
                          * @example 1250
                          */
                         price: number;
@@ -6212,14 +6212,12 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
-                    /** @description Whether the product's prices include VAT. Left out on a new product, they do not. */
-                    prices_include_vat?: boolean | null;
                     /** @description The prices, one per price group. The list replaces the current prices: a price group left out loses its price. */
                     prices: {
                         /** @description The id of one of the company's price groups. */
                         price_group_id: string;
                         /**
-                         * @description The price in cents, without VAT unless `prices_include_vat` is true.
+                         * @description The price in cents, without VAT unless the product's `prices_include_vat` is true.
                          * @example 1250
                          */
                         price: number;
