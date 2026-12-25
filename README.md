@@ -6,15 +6,13 @@ The Eufaturo CLI lets you work with your [Eufaturo](https://eufaturo.pt) compani
 
 ## Installation
 
-The Eufaturo CLI requires Node.js 22 or greater and [pnpm](https://pnpm.io). Install it from this repository:
+The Eufaturo CLI requires Node.js 22 or greater. Install it from npm:
 
 ```sh
-git clone https://github.com/eufaturo/cli.git eufaturo-cli
-cd eufaturo-cli
-pnpm install
-pnpm build
-npm install -g .
+npm install --global @eufaturo/cli
 ```
+
+To update it later, run `eufaturo self-update`.
 
 ## Getting Started
 
@@ -38,9 +36,10 @@ You'll find the full guide at [docs.eufaturo.pt](https://docs.eufaturo.pt/en/dev
 
 ## Contributing
 
-Run a command from the source with `pnpm dev`, and every check with `pnpm verify`:
+You need [pnpm](https://pnpm.io). Run a command from the source with `pnpm dev`, and every check with `pnpm verify`:
 
 ```sh
+pnpm install
 pnpm dev customer:list
 pnpm verify
 ```
