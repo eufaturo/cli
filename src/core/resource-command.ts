@@ -4,6 +4,7 @@ import { ApiError } from "../api/errors.js";
 import { type Query, RecordsApi } from "../api/records.js";
 import { EufaturoCommand } from "./command.js";
 import { EufaturoError } from "./errors.js";
+import { cents, complaint } from "./input.js";
 import type { FlatRecord } from "./records.js";
 import { type Resource, sentence } from "./resource.js";
 
@@ -163,6 +164,59 @@ export abstract class ResourceCommand extends EufaturoCommand {
     }
 
     return picked;
+  }
+
+  /** The one named, the company's default one, or the one picked when there is no default. */
+  protected async chosenOrDefault(
+    ui: Ui,
+    api: RecordsApi,
+    resource: Resource,
+    flag: string,
+    wanted: string | undefined,
+  ): Promise<string> {
+    if (wanted !== undefined) {
+      return this.idOf(ui, api, resource, resource.path, wanted);
+    }
+
+    const all = await ui.spin(`Fetching ${resource.plural}...`, () =>
+      api.list(resource.path, resource.plural).all(),
+    );
+
+    const usual =
+      all.find(({ is_default }) => is_default === true) ??
+      (all.length === 1 ? all[0] : undefined);
+
+    if (usual !== undefined) {
+      return usual.id;
+    }
+
+    if (!this.isInteractive) {
+      throw new EufaturoError(
+        `There is no default ${resource.noun}. Pass one with \`--${flag}\`.`,
+        { code: "invalid_input", exitCode: 2 },
+      );
+    }
+
+    return (await this.pick(ui, api, resource, resource.path)).id;
+  }
+
+  /** An amount in cents, asked for when no flag gave it. */
+  protected async amount(ui: Ui, flag: string, label: string): Promise<number> {
+    if (!this.isInteractive) {
+      throw new EufaturoError(`Pass the amount with \`--${flag}\`.`, {
+        code: "invalid_input",
+        exitCode: 2,
+      });
+    }
+
+    return cents(
+      await ui.text({
+        label,
+        placeholder: "12.50",
+        required: true,
+        validate: complaint(cents),
+      }),
+    );
   }
 
   /** Where a resource's records live: under the parent's record, when they have one. */

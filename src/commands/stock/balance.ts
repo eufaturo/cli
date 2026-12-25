@@ -1,10 +1,7 @@
 import { cli } from "@laravel/baton/oclif";
 import { textOf } from "../../core/records.js";
-import {
-  productArg,
-  StockCommand,
-  variantFlags,
-} from "../../core/stock-command.js";
+import { StockCommand } from "../../core/stock-command.js";
+import { productArg, variantFlags } from "../../core/variant-command.js";
 
 export default class StockBalance extends StockCommand {
   static override description = "Show how much of a product is in each place";

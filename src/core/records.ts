@@ -65,7 +65,7 @@ function flattenWith(
   return flat;
 }
 
-function flattenValue(value: unknown): unknown {
+export function flattenValue(value: unknown): unknown {
   if (Array.isArray(value)) {
     return value.map(flattenValue);
   }
@@ -119,6 +119,10 @@ export function textOf(value: unknown): string {
 
   return "";
 }
+
+/** A money value's amount in cents. */
+export const inCents = (value: unknown): number =>
+  Number((value as { in_cents?: unknown } | null | undefined)?.in_cents ?? 0);
 
 /** `thirty_days` as `Thirty days`. */
 export const words = (value: unknown): string => {

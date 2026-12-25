@@ -4,6 +4,8 @@ import AuthLogout from "./commands/auth/logout.js";
 import AuthStatus from "./commands/auth/status.js";
 import AuthSwitch from "./commands/auth/switch.js";
 import Auth from "./commands/auth.js";
+import CustomerAdvanceCreate from "./commands/customer-advance/create.js";
+import CustomerAdvanceList from "./commands/customer-advance/list.js";
 import DocumentCancel from "./commands/document/cancel.js";
 import DocumentCreate from "./commands/document/create.js";
 import DocumentDownload from "./commands/document/download.js";
@@ -11,6 +13,7 @@ import DocumentFinalize from "./commands/document/finalize.js";
 import { noteCommand } from "./commands/document/note.js";
 import DocumentPay from "./commands/document/pay.js";
 import DocumentRelated from "./commands/document/related.js";
+import ProductPrice from "./commands/product/price.js";
 import {
   actionCommand,
   createCommand,
@@ -84,10 +87,13 @@ export const COMMANDS: Commands = {
     },
   ]),
   ...restorable(customerAddresses),
+  "customer-advance:list": CustomerAdvanceList,
+  "customer-advance:create": CustomerAdvanceCreate,
 
   ...readable(products),
   "product:create": createCommand(products),
   "product:update": updateCommand(products),
+  "product:price": ProductPrice,
   "product:activate": actionCommand(products, {
     verb: "activate",
     done: "activated",

@@ -1,6 +1,7 @@
 import { cli, listFlags } from "@laravel/baton/oclif";
 import { Flags } from "@oclif/core";
-import { StockCommand, variantFlags } from "../../core/stock-command.js";
+import { StockCommand } from "../../core/stock-command.js";
+import { variantFlags } from "../../core/variant-command.js";
 import { stockMovements } from "../../resources/settings.js";
 
 export default class StockList extends StockCommand {

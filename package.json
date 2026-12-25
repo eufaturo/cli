@@ -89,6 +89,9 @@
             "customer-address": {
                 "description": "Manage a customer's addresses"
             },
+            "customer-advance": {
+                "description": "Register what customers pay in advance"
+            },
             "product": {
                 "description": "Manage products"
             },

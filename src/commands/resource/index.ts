@@ -5,7 +5,7 @@ import type { Query, RecordsApi } from "../../api/records.js";
 import { companyFlag } from "../../core/command.js";
 import { EufaturoError } from "../../core/errors.js";
 import { askFor, currentValue, flagsFor, valueFor } from "../../core/fields.js";
-import { dataFlag, readData } from "../../core/input.js";
+import { cents, dataFlag, readData } from "../../core/input.js";
 import type { FlatRecord } from "../../core/records.js";
 import {
   type Field,
@@ -219,6 +219,10 @@ abstract class WriteCommand extends ResourceCommand {
     field: Field,
     raw: string,
   ): Promise<unknown> {
+    if (field.kind === "price") {
+      return this.defaultPrice(ui, api, field.in(), raw);
+    }
+
     if (field.kind !== "reference" || raw === "" || field.takesCode === true) {
       return valueFor(field, raw);
     }
@@ -226,6 +230,29 @@ abstract class WriteCommand extends ResourceCommand {
     const to = field.to();
 
     return this.idOf(ui, api, to, to.path, raw);
+  }
+
+  private async defaultPrice(
+    ui: Ui,
+    api: RecordsApi,
+    groups: Resource,
+    raw: string,
+  ): Promise<unknown> {
+    const price = cents(raw);
+    const group = await ui.spin(`Fetching ${groups.plural}...`, () =>
+      api
+        .list(groups.path, groups.plural)
+        .find(({ is_default }) => is_default === true),
+    );
+
+    if (group === undefined) {
+      throw new EufaturoError(
+        `There is no default ${groups.noun} to set the price in.`,
+        { code: "invalid_input" },
+      );
+    }
+
+    return [{ price_group_id: group.id, price }];
   }
 
   /** With nobody to ask, a reference with no flag is the company's default one, if it has one. */

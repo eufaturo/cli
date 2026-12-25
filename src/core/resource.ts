@@ -29,6 +29,8 @@ export type Field = FieldBase &
         /** Words the API itself takes in place of an id, such as `EUR`. */
         takesCode?: boolean;
       }
+    /** An amount with its cents, sent as the price in the default one of these groups. */
+    | { kind: "price"; in: () => Resource }
   );
 
 export type Resource = {

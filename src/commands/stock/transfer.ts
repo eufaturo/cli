@@ -1,12 +1,8 @@
 import { cli } from "@laravel/baton/oclif";
 import { Flags } from "@oclif/core";
 import { EufaturoError } from "../../core/errors.js";
-import {
-  observationFlag,
-  productArg,
-  StockCommand,
-  variantFlags,
-} from "../../core/stock-command.js";
+import { observationFlag, StockCommand } from "../../core/stock-command.js";
+import { productArg, variantFlags } from "../../core/variant-command.js";
 
 export default class StockTransfer extends StockCommand {
   static override description =

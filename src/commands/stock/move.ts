@@ -1,11 +1,7 @@
 import { cli } from "@laravel/baton/oclif";
 import { Flags } from "@oclif/core";
-import {
-  observationFlag,
-  productArg,
-  StockCommand,
-  variantFlags,
-} from "../../core/stock-command.js";
+import { observationFlag, StockCommand } from "../../core/stock-command.js";
+import { productArg, variantFlags } from "../../core/variant-command.js";
 
 type Movement = {
   verb: "add" | "remove";

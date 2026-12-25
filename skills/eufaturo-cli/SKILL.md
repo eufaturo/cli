@@ -1,7 +1,7 @@
 ---
 
 name: eufaturo-cli
-description: Issues and manages Portuguese invoicing documents on Eufaturo with the `eufaturo` CLI. Use when the user wants to create, issue, pay, correct, cancel or download an invoice, receipt, quote, credit note or transport guide, or to manage customers, products, recurring invoices, sequences, taxes, payment methods, shipping methods or stock on Eufaturo.
+description: Issues and manages Portuguese invoicing documents on Eufaturo with the `eufaturo` CLI. Use when the user wants to create, issue, pay, correct, cancel or download an invoice, receipt, quote, credit note or transport guide, to register an advance a customer paid, or to manage customers, products, prices, recurring invoices, sequences, taxes, payment methods, shipping methods or stock on Eufaturo.
 ---
 
 # Eufaturo CLI
@@ -34,7 +34,7 @@ Records are found by ID or by name: `eufaturo customer:get "Ana Silva"`. A name 
 
 - Flags take amounts with their cents: `--amount=12.50`. JSON takes whole cents: `1250`.
 - Flags take dates as `2026-12-31`. JSON takes `31/12/2026`.
-- `unit_price` is without VAT.
+- `unit_price` is without VAT, unless the line has `"price_includes_vat": true` or the command `--prices-include-vat=true`.
 
 ## Issue an invoice
 
@@ -50,6 +50,28 @@ eufaturo document:download <id> --output=invoice.pdf
 A line without a `product_id` is a note with no amounts. Taxes go by code: `IVA_NOR` (normal), `IVA_INT` (intermediate), `IVA_RED` (reduced), `IVA_ISE` (exempt, which also needs an `exemption_code`).
 
 The sequence, payment method and price group default to the company's own. Choose the type with `--type`, such as `quote`, `proforma` or `invoice_receipt`.
+
+## Prices
+
+```sh
+eufaturo product:create --name="Mug" --code=MUG --tax-id=IVA_NOR --unit-id=un --price=12.50
+eufaturo product:price "Mug" --price=13.00
+eufaturo product:price "Mug" --price-group-id="Wholesale" --price=9.00
+```
+
+A price goes in the default price group unless you name another. `prices_include_vat` in `eufaturo product:get "Mug"` says whether the product's prices include VAT: check it before setting one. `eufaturo product:update "Mug" --prices-include-vat=true --force` changes that and leaves the numbers as they are, so set the prices again if they should change too.
+
+## Advances
+
+Money a customer pays before the sale is invoiced is an advance. Drafting one makes an invoice receipt, and invoices can deduct it once it is finalized:
+
+```sh
+eufaturo customer-advance:create "Ana Silva" --amount=100.00 --tax-id=IVA_NOR
+eufaturo customer-advance:list "Ana Silva" --fields=id,remaining.formatted
+eufaturo document:create --customer="Ana Silva" --line='<line>' --advance=<advance id>
+```
+
+Amounts are before VAT. `--advance=<advance id>` deducts all that is left of it, and `--advance=<advance id>:50.00` only part.
 
 ## Stock
 

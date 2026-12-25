@@ -251,6 +251,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/customers/{customer}/advances": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The Customer */
+                customer: string;
+            };
+            cookie?: never;
+        };
+        /** Get Advance */
+        get: operations["api.v1.customer.advances.list"];
+        put?: never;
+        /** Create Document */
+        post: operations["api.v1.customer.advance.create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/currencies": {
         parameters: {
             query?: never;
@@ -765,6 +786,26 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/v1/products/{variant}/prices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The Variant */
+                variant: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Product Variant */
+        patch: operations["api.v1.product.prices.update"];
         trace?: never;
     };
     "/v1/products/{variant}/stock/balance": {
@@ -1722,25 +1763,42 @@ export interface components {
         AddressResponse: {
             data: components["schemas"]["Address"];
         };
-        CurrencyCollection: {
-            data: components["schemas"]["Currency"][];
-            meta?: {
-                page?: {
-                    currentPage?: number;
-                    lastPage?: number;
-                    perPage?: number;
-                    total?: number;
-                };
+        Money: {
+            /**
+             * @example money
+             * @constant
+             */
+            type: "money";
+            /** @example 1 */
+            id: string;
+            attributes: {
+                in_cents: number;
+                amount: string;
+                currency: string;
+                formatted: string;
             };
+            relationships?: Record<string, never>;
             links?: {
-                first?: string | null;
-                last?: string | null;
-                prev?: string | null;
-                next?: string | null;
+                [key: string]: string;
+            };
+            meta?: {
+                [key: string]: unknown;
             };
         };
-        CurrencyResponse: {
-            data: components["schemas"]["Currency"];
+        AdvanceList: {
+            data: {
+                id: string;
+                document: {
+                    id: string;
+                    identifier: string;
+                };
+                date: components["schemas"]["Date"];
+                amount: components["schemas"]["Money"];
+                remaining: components["schemas"]["Money"];
+                tax_code: string | null;
+                tax_rate: number | null;
+                exemption_code: string | null;
+            }[];
         };
         Document: {
             /**
@@ -1949,6 +2007,8 @@ export interface components {
                 line_type: "product" | "note";
                 position: number;
                 is_shipping: boolean;
+                is_advance: boolean;
+                advance_id: string | null;
                 /** @enum {string|null} */
                 type: "product" | "service" | "other" | "tax" | "special_tax" | null;
                 code: string | null;
@@ -1958,6 +2018,7 @@ export interface components {
                 unit_name: string | null;
                 unit_symbol: string | null;
                 price: components["schemas"]["Money"] | null;
+                price_includes_vat: boolean;
                 subtotal: components["schemas"]["Money"] | null;
                 discount_total: components["schemas"]["Money"] | null;
                 tax_name: string | null;
@@ -2154,28 +2215,6 @@ export interface components {
                 [key: string]: unknown;
             };
         };
-        Money: {
-            /**
-             * @example money
-             * @constant
-             */
-            type: "money";
-            /** @example 1 */
-            id: string;
-            attributes: {
-                in_cents: number;
-                amount: string;
-                currency: string;
-                formatted: string;
-            };
-            relationships?: Record<string, never>;
-            links?: {
-                [key: string]: string;
-            };
-            meta?: {
-                [key: string]: unknown;
-            };
-        };
         DocumentParty: {
             type: string;
             /** @example 1 */
@@ -2251,6 +2290,30 @@ export interface components {
                 [key: string]: unknown;
             };
         };
+        DocumentResponse: {
+            data: components["schemas"]["Document"];
+            included?: (components["schemas"]["DocumentCounterparty"] | components["schemas"]["DocumentLine"] | components["schemas"]["DocumentTax"] | components["schemas"]["Sequence"] | components["schemas"]["DocumentPayment"] | components["schemas"]["ShippingMethod"])[];
+        };
+        CurrencyCollection: {
+            data: components["schemas"]["Currency"][];
+            meta?: {
+                page?: {
+                    currentPage?: number;
+                    lastPage?: number;
+                    perPage?: number;
+                    total?: number;
+                };
+            };
+            links?: {
+                first?: string | null;
+                last?: string | null;
+                prev?: string | null;
+                next?: string | null;
+            };
+        };
+        CurrencyResponse: {
+            data: components["schemas"]["Currency"];
+        };
         DocumentCollection: {
             data: components["schemas"]["Document"][];
             included?: (components["schemas"]["DocumentCounterparty"] | components["schemas"]["DocumentLine"] | components["schemas"]["DocumentTax"] | components["schemas"]["Sequence"] | components["schemas"]["DocumentPayment"] | components["schemas"]["ShippingMethod"])[];
@@ -2268,10 +2331,6 @@ export interface components {
                 prev?: string | null;
                 next?: string | null;
             };
-        };
-        DocumentResponse: {
-            data: components["schemas"]["Document"];
-            included?: (components["schemas"]["DocumentCounterparty"] | components["schemas"]["DocumentLine"] | components["schemas"]["DocumentTax"] | components["schemas"]["Sequence"] | components["schemas"]["DocumentPayment"] | components["schemas"]["ShippingMethod"])[];
         };
         DocumentDownload: {
             /**
@@ -2398,6 +2457,7 @@ export interface components {
                 code: string | null;
                 name: string | null;
                 description: string | null;
+                prices_include_vat: boolean;
                 created_at: components["schemas"]["Date"];
                 updated_at: components["schemas"]["Date"];
                 archived_at: components["schemas"]["Date"] | null;
@@ -2525,6 +2585,13 @@ export interface components {
                 mpn: string | null;
                 is_default: boolean;
                 is_active: boolean;
+                prices: {
+                    price_group_id: string;
+                    price_group: string;
+                    is_default: boolean;
+                    price: components["schemas"]["Money"];
+                    compare_price: components["schemas"]["Money"] | null;
+                }[];
                 created_at: components["schemas"]["Date"];
                 updated_at: components["schemas"]["Date"];
             };
@@ -2575,6 +2642,9 @@ export interface components {
         };
         ArchivedResponse: {
             data: components["schemas"]["Archived"];
+        };
+        ProductVariantResponse: {
+            data: components["schemas"]["ProductVariant"];
         };
         StockBalanceList: {
             data: {
@@ -3947,6 +4017,90 @@ export interface operations {
             422: components["responses"]["ValidationException"];
         };
     };
+    "api.v1.customer.advances.list": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The Customer */
+                customer: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description List of `Advance` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.api+json": components["schemas"]["AdvanceList"];
+                };
+            };
+            401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["NotFoundHttpException"];
+        };
+    };
+    "api.v1.customer.advance.create": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The Customer */
+                customer: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * @description The amount received, in cents, before VAT.
+                     * @example 10000
+                     */
+                    amount: number;
+                    /**
+                     * @description The tax's id or its code: the VAT rate of what the customer is paying for. The advance is later deducted at it.
+                     * @example IVA_NOR
+                     */
+                    tax_id: string | number;
+                    /**
+                     * @description The VAT exemption code. Required when the tax is 0%, and ignored otherwise.
+                     * @example M07
+                     */
+                    exemption_code?: string | null;
+                    /** @description The id of the active payment method the customer paid with. */
+                    payment_method_id: string;
+                    /**
+                     * @description The code of the withholding tax type, when the customer withheld tax from the advance.
+                     * @example IRS_11_5
+                     */
+                    retention_type_id?: string | null;
+                    /** @description The id of the quote, proforma or order the advance is paid on: an issued one of this customer, not invoiced yet. */
+                    document_id?: string | null;
+                    /** @description The id of the active sequence the invoice-receipt is numbered in. Left out, it is the one the company issues invoice-receipts in. */
+                    sequence_id?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description `Document` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.api+json": components["schemas"]["DocumentResponse"];
+                };
+            };
+            401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["NotFoundHttpException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
     "api.v1.currencies.list": {
         parameters: {
             query?: {
@@ -4090,8 +4244,8 @@ export interface operations {
                      * @example FT abc/00001
                      */
                     recovered_corrected_reference?: string | null;
-                    /** @description The id of the register the document is issued from. */
-                    register_id?: string | null;
+                    /** @description The id of the till the document is issued from. */
+                    till_id?: string | null;
                     /**
                      * Format: date
                      * @description The document date, as dd/mm/yyyy.
@@ -4238,10 +4392,12 @@ export interface operations {
                          */
                         quantity?: number;
                         /**
-                         * @description The price of one unit, in cents, before VAT and before the line's discount. Required when `lines.*.line_type` is `product`.
+                         * @description The price of one unit, in cents, before the line's discount. Without VAT, unless `price_includes_vat` is true. Required when `lines.*.line_type` is `product`.
                          * @example 1000
                          */
                         unit_price?: number;
+                        /** @description Whether `unit_price` includes VAT. The customer then pays exactly that price, and the amount before VAT is worked out from the line's total. */
+                        price_includes_vat?: boolean | null;
                         /**
                          * @description A discount on the line, as a percentage from 0 to 100.
                          * @example 5
@@ -4260,6 +4416,16 @@ export interface operations {
                          */
                         exemption_reason?: string | null;
                     }[];
+                    /** @description Invoices and invoice-receipts only: the advances the customer already paid that this document deducts. Each one becomes a line that takes its amount, and its VAT, off the total. Left out of an update, the document keeps the ones it has; an empty list removes them. */
+                    advances?: {
+                        /** @description The id of an advance the customer paid, as the customer's list of advances returns it. */
+                        advance_id: string;
+                        /**
+                         * @description How much of the advance to deduct, in cents, before VAT. No more than is left of it.
+                         * @example 10000
+                         */
+                        amount: number;
+                    }[] | null;
                     /** @description The ids of other documents of the company this document refers to. */
                     related_documents?: string[] | null;
                     transport?: {
@@ -4418,8 +4584,8 @@ export interface operations {
                      * @example FT abc/00001
                      */
                     recovered_corrected_reference?: string | null;
-                    /** @description The id of the register the document is issued from. */
-                    register_id?: string | null;
+                    /** @description The id of the till the document is issued from. */
+                    till_id?: string | null;
                     /**
                      * Format: date
                      * @description The document date, as dd/mm/yyyy.
@@ -4566,10 +4732,12 @@ export interface operations {
                          */
                         quantity?: number;
                         /**
-                         * @description The price of one unit, in cents, before VAT and before the line's discount. Required when `lines.*.line_type` is `product`.
+                         * @description The price of one unit, in cents, before the line's discount. Without VAT, unless `price_includes_vat` is true. Required when `lines.*.line_type` is `product`.
                          * @example 1000
                          */
                         unit_price?: number;
+                        /** @description Whether `unit_price` includes VAT. The customer then pays exactly that price, and the amount before VAT is worked out from the line's total. */
+                        price_includes_vat?: boolean | null;
                         /**
                          * @description A discount on the line, as a percentage from 0 to 100.
                          * @example 5
@@ -4588,6 +4756,16 @@ export interface operations {
                          */
                         exemption_reason?: string | null;
                     }[];
+                    /** @description Invoices and invoice-receipts only: the advances the customer already paid that this document deducts. Each one becomes a line that takes its amount, and its VAT, off the total. Left out of an update, the document keeps the ones it has; an empty list removes them. */
+                    advances?: {
+                        /** @description The id of an advance the customer paid, as the customer's list of advances returns it. */
+                        advance_id: string;
+                        /**
+                         * @description How much of the advance to deduct, in cents, before VAT. No more than is left of it.
+                         * @example 10000
+                         */
+                        amount: number;
+                    }[] | null;
                     /** @description The ids of other documents of the company this document refers to. */
                     related_documents?: string[] | null;
                     transport?: {
@@ -4767,8 +4945,8 @@ export interface operations {
                      * @example 15/03/2026
                      */
                     date: string;
-                    /** @description The id of the register the payment is taken at. */
-                    register_id?: string | null;
+                    /** @description The id of the till the payment is taken at. */
+                    till_id?: string | null;
                     /** @description Your own reference for the payment. */
                     reference?: string | null;
                     /** @description Notes printed on the receipt. */
@@ -4852,8 +5030,8 @@ export interface operations {
                      * @description When payment is due, as dd/mm/yyyy, on or after the note's date.
                      */
                     due_date?: string | null;
-                    /** @description The id of the register the note is issued from. */
-                    register_id?: string | null;
+                    /** @description The id of the till the note is issued from. */
+                    till_id?: string | null;
                     /** @description Your own reference for the note. */
                     reference?: string | null;
                     /** @description Notes printed on the note. */
@@ -4948,8 +5126,8 @@ export interface operations {
                      * @description When payment is due, as dd/mm/yyyy, on or after the note's date.
                      */
                     due_date?: string | null;
-                    /** @description The id of the register the note is issued from. */
-                    register_id?: string | null;
+                    /** @description The id of the till the note is issued from. */
+                    till_id?: string | null;
                     /** @description Your own reference for the note. */
                     reference?: string | null;
                     /** @description Notes printed on the note. */
@@ -5775,6 +5953,23 @@ export interface operations {
                          */
                         reference?: string | null;
                     }[] | null;
+                    /** @description Whether the product's prices include VAT. Left out on a new product, they do not. */
+                    prices_include_vat?: boolean | null;
+                    /** @description The prices, one per price group. The list replaces the current prices: a price group left out loses its price. */
+                    prices?: {
+                        /** @description The id of one of the company's price groups. */
+                        price_group_id: string;
+                        /**
+                         * @description The price in cents, without VAT unless `prices_include_vat` is true.
+                         * @example 1250
+                         */
+                        price: number;
+                        /**
+                         * @description The price before a discount, in cents, with or without VAT like the price. Left out or null for none.
+                         * @example 1500
+                         */
+                        compare_price?: number | null;
+                    }[] | null;
                 };
             };
         };
@@ -5887,6 +6082,23 @@ export interface operations {
                          */
                         reference?: string | null;
                     }[] | null;
+                    /** @description Whether the product's prices include VAT. Left out on a new product, they do not. */
+                    prices_include_vat?: boolean | null;
+                    /** @description The prices, one per price group. The list replaces the current prices: a price group left out loses its price. */
+                    prices?: {
+                        /** @description The id of one of the company's price groups. */
+                        price_group_id: string;
+                        /**
+                         * @description The price in cents, without VAT unless `prices_include_vat` is true.
+                         * @example 1250
+                         */
+                        price: number;
+                        /**
+                         * @description The price before a discount, in cents, with or without VAT like the price. Left out or null for none.
+                         * @example 1500
+                         */
+                        compare_price?: number | null;
+                    }[] | null;
                 };
             };
         };
@@ -5979,6 +6191,55 @@ export interface operations {
                 };
                 content: {
                     "application/vnd.api+json": components["schemas"]["ArchivedResponse"];
+                };
+            };
+            401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["NotFoundHttpException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "api.v1.product.prices.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The Variant */
+                variant: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description Whether the product's prices include VAT. Left out on a new product, they do not. */
+                    prices_include_vat?: boolean | null;
+                    /** @description The prices, one per price group. The list replaces the current prices: a price group left out loses its price. */
+                    prices: {
+                        /** @description The id of one of the company's price groups. */
+                        price_group_id: string;
+                        /**
+                         * @description The price in cents, without VAT unless `prices_include_vat` is true.
+                         * @example 1250
+                         */
+                        price: number;
+                        /**
+                         * @description The price before a discount, in cents, with or without VAT like the price. Left out or null for none.
+                         * @example 1500
+                         */
+                        compare_price?: number | null;
+                    }[];
+                };
+            };
+        };
+        responses: {
+            /** @description `ProductVariant` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.api+json": components["schemas"]["ProductVariantResponse"];
                 };
             };
             401: components["responses"]["UnauthorizedException"];
@@ -6267,8 +6528,8 @@ export interface operations {
                      * @example FT abc/00001
                      */
                     recovered_corrected_reference?: string | null;
-                    /** @description The id of the register the document is issued from. */
-                    register_id?: string | null;
+                    /** @description The id of the till the document is issued from. */
+                    till_id?: string | null;
                     /**
                      * @description A discount on the whole document, as a percentage from 0 to 100.
                      * @example 10
@@ -6397,10 +6658,12 @@ export interface operations {
                          */
                         quantity?: number;
                         /**
-                         * @description The price of one unit, in cents, before VAT and before the line's discount. Required when `lines.*.line_type` is `product`.
+                         * @description The price of one unit, in cents, before the line's discount. Without VAT, unless `price_includes_vat` is true. Required when `lines.*.line_type` is `product`.
                          * @example 1000
                          */
                         unit_price?: number;
+                        /** @description Whether `unit_price` includes VAT. The customer then pays exactly that price, and the amount before VAT is worked out from the line's total. */
+                        price_includes_vat?: boolean | null;
                         /**
                          * @description A discount on the line, as a percentage from 0 to 100.
                          * @example 5
@@ -6594,8 +6857,8 @@ export interface operations {
                      * @example FT abc/00001
                      */
                     recovered_corrected_reference?: string | null;
-                    /** @description The id of the register the document is issued from. */
-                    register_id?: string | null;
+                    /** @description The id of the till the document is issued from. */
+                    till_id?: string | null;
                     /**
                      * @description A discount on the whole document, as a percentage from 0 to 100.
                      * @example 10
@@ -6724,10 +6987,12 @@ export interface operations {
                          */
                         quantity?: number;
                         /**
-                         * @description The price of one unit, in cents, before VAT and before the line's discount. Required when `lines.*.line_type` is `product`.
+                         * @description The price of one unit, in cents, before the line's discount. Without VAT, unless `price_includes_vat` is true. Required when `lines.*.line_type` is `product`.
                          * @example 1000
                          */
                         unit_price?: number;
+                        /** @description Whether `unit_price` includes VAT. The customer then pays exactly that price, and the amount before VAT is worked out from the line's total. */
+                        price_includes_vat?: boolean | null;
                         /**
                          * @description A discount on the line, as a percentage from 0 to 100.
                          * @example 5
@@ -8197,22 +8462,22 @@ export interface operations {
                      */
                     phone?: string | null;
                     /**
-                     * @description The street address.
+                     * @description The street address. A warehouse with no address needs address, postal_code, city and country together.
                      * @example Rua Example 123
                      */
                     address?: string;
                     /**
-                     * @description The postal code, in the country's format.
+                     * @description The postal code, in the country's format. A warehouse with no address needs address, postal_code, city and country together.
                      * @example 1000-001
                      */
                     postal_code?: string;
                     /**
-                     * @description The city or town.
+                     * @description The city or town. A warehouse with no address needs address, postal_code, city and country together.
                      * @example Lisbon
                      */
                     city?: string;
                     /**
-                     * @description The country, as an ISO 3166-1 alpha-2 code.
+                     * @description The country, as an ISO 3166-1 alpha-2 code. A warehouse with no address needs address, postal_code, city and country together.
                      * @example PT
                      */
                     country?: string;

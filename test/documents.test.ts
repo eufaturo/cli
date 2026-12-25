@@ -449,7 +449,7 @@ test("a person builds a document line by line", async (t) => {
     "GET /v1/products": page({
       type: "products",
       id: "prd_1",
-      attributes: { name: "Bread" },
+      attributes: { name: "Bread", prices_include_vat: true },
     }),
     "GET /v1/taxes": page({
       type: "taxes",
@@ -461,17 +461,21 @@ test("a person builds a document line by line", async (t) => {
   });
   signIn();
 
-  const made = await renderCommand(command("document:create"), [], {
-    answers: {
-      Type: "quote",
-      Customer: 0,
-      Product: 0,
-      Quantity: "1,5",
-      "Unit price, without VAT": "12.50",
-      Tax: 0,
-      "Add another line?": false,
-    },
-  });
+  const make = (priceLabel: string, ...flags: string[]) =>
+    renderCommand(command("document:create"), flags, {
+      answers: {
+        Type: "quote",
+        Customer: 0,
+        Product: 0,
+        Quantity: "1,5",
+        [priceLabel]: "12.50",
+        Tax: 0,
+        "Add another line?": false,
+      },
+    });
+
+  // As the product's own price is kept.
+  const made = await make("Unit price, with VAT");
 
   assert.equal(made.exitCode, 0, made.output);
   assert.partialDeepStrictEqual(api.received.at(-1)?.body, {
@@ -483,9 +487,20 @@ test("a person builds a document line by line", async (t) => {
         name: "Bread",
         quantity: 1.5,
         unit_price: 1250,
+        price_includes_vat: true,
         tax_id: "1",
       },
     ],
+  });
+
+  const without = await make(
+    "Unit price, without VAT",
+    "--prices-include-vat=false",
+  );
+
+  assert.equal(without.exitCode, 0, without.output);
+  assert.partialDeepStrictEqual(api.received.at(-1)?.body, {
+    lines: [{ price_includes_vat: false }],
   });
 
   const lineless = await runCommand(command("document:create"), [
