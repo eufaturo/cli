@@ -1,14 +1,8 @@
-import {
-  chmodSync,
-  mkdirSync,
-  readFileSync,
-  renameSync,
-  writeFileSync,
-} from "node:fs";
-import { homedir } from "node:os";
-import { dirname, join } from "node:path";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { z } from "zod";
-import { apiUrl, DEFAULT_API_URL } from "./settings.js";
+import { writePrivateFile } from "./private-file.js";
+import { apiUrl, configDirectory, DEFAULT_API_URL } from "./settings.js";
 
 const AccountSchema = z.object({
   api_key: z.string().min(1),
@@ -32,7 +26,7 @@ export function configPath(): string {
       ? "config.json"
       : `${new URL(url).host.replace(/[^a-z0-9]+/gi, "-")}-config.json`;
 
-  return join(homedir(), ".config", "eufaturo", file);
+  return join(configDirectory(), file);
 }
 
 export class ConfigStore {
@@ -103,14 +97,6 @@ export class ConfigStore {
   }
 
   private write(config: Config): void {
-    const directory = dirname(this.path);
-    const temporary = `${this.path}.${process.pid}.tmp`;
-
-    mkdirSync(directory, { recursive: true, mode: 0o700 });
-    chmodSync(directory, 0o700);
-    writeFileSync(temporary, `${JSON.stringify(config, null, 2)}\n`, {
-      mode: 0o600,
-    });
-    renameSync(temporary, this.path);
+    writePrivateFile(this.path, config);
   }
 }

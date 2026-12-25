@@ -6,7 +6,11 @@ import { ApiError } from "../api/errors.js";
 import { currentAccount } from "./accounts.js";
 import { ConfigStore } from "./config-store.js";
 import { authRequired, EufaturoError } from "./errors.js";
-import { API_KEY_ENV_VAR, apiKeyFromEnvironment } from "./settings.js";
+import {
+  API_KEY_ENV_VAR,
+  apiKeyFromEnvironment,
+  currentHost,
+} from "./settings.js";
 import { updateNotice } from "./update-notice.js";
 import { releaseOf } from "./updates.js";
 
@@ -26,7 +30,10 @@ export abstract class EufaturoCommand extends BaseCommand {
     return this.configStore;
   }
 
-  /** The only place a newer version is mentioned: to a person at a terminal, under the title. */
+  /**
+   * Under the title, a person sees which host was chosen, unless it is production. It is also the
+   * only place a newer version is mentioned.
+   */
   override open(...[title, flags]: Parameters<BaseCommand["open"]>): Ui {
     const ui = super.open(title, flags);
     const newer = this.isInteractive
@@ -37,6 +44,12 @@ export abstract class EufaturoCommand extends BaseCommand {
       ui.info(
         `Version \`${newer}\` is available. Run \`${this.config.bin} self-update\` to update.`,
       );
+    }
+
+    const host = currentHost();
+
+    if (host.source === "config") {
+      ui.value("Host", host.url);
     }
 
     return ui;

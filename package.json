@@ -83,6 +83,9 @@
             "auth": {
                 "description": "Sign in and choose a company"
             },
+            "config": {
+                "description": "Change how the CLI works"
+            },
             "customer": {
                 "description": "Manage customers"
             },

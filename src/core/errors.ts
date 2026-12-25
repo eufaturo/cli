@@ -9,6 +9,7 @@ export type ErrorCode =
   | "resource_not_found"
   | "resource_ambiguous"
   | "invalid_input"
+  | "invalid_host"
   | "download_not_ready"
   | "validation_failed"
   | "unreadable_response"

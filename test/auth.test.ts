@@ -149,13 +149,14 @@ test("refuses an address that is not https", async (t) => {
 });
 
 test("status lists companies without their keys", async (t) => {
-  await fakeApi(t, {});
+  const { url } = await fakeApi(t, {});
   new ConfigStore().save(account("cmp_1", "Padaria Central"));
   new ConfigStore().save(account("cmp_2", "Oficina"));
 
   const run = await runCommand(AuthStatus);
 
   assert.deepEqual(run.json, {
+    host: url,
     source: "config",
     accounts: [
       {
@@ -234,12 +235,13 @@ test("logout warns when the key could not be revoked", async (t) => {
 });
 
 test("a key from the environment still says which kind of company it is for", async (t) => {
-  await fakeApi(t, {});
+  const { url } = await fakeApi(t, {});
   process.env.EUFATURO_API_KEY = "ek_test_env";
 
   const { json } = await runCommand(command("auth:status"));
 
   assert.deepEqual(json, {
+    host: url,
     source: "environment",
     environment: "test",
     accounts: [],

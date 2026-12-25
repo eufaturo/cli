@@ -6,7 +6,11 @@ import {
   environmentOf,
 } from "../../core/accounts.js";
 import { EufaturoCommand } from "../../core/command.js";
-import { API_KEY_ENV_VAR, apiKeyFromEnvironment } from "../../core/settings.js";
+import {
+  API_KEY_ENV_VAR,
+  apiKeyFromEnvironment,
+  apiUrl,
+} from "../../core/settings.js";
 
 export default class AuthStatus extends EufaturoCommand {
   static override description = "Show the companies you are signed in to";
@@ -31,6 +35,7 @@ export default class AuthStatus extends EufaturoCommand {
     const isCurrent = (id: string) => current?.company.id === id;
 
     this.respond({
+      host: apiUrl(),
       source: usesEnvironment ? "environment" : "config",
       ...(environment === undefined ? {} : { environment }),
       accounts: accounts.map((account) => ({

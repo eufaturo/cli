@@ -4,6 +4,7 @@ import AuthLogout from "./commands/auth/logout.js";
 import AuthStatus from "./commands/auth/status.js";
 import AuthSwitch from "./commands/auth/switch.js";
 import Auth from "./commands/auth.js";
+import ConfigHost from "./commands/config/host.js";
 import CustomerAdvanceCreate from "./commands/customer-advance/create.js";
 import CustomerAdvanceList from "./commands/customer-advance/list.js";
 import DocumentCancel from "./commands/document/cancel.js";
@@ -74,6 +75,7 @@ export const COMMANDS: Commands = {
   "auth:logout": AuthLogout,
   "auth:status": AuthStatus,
   "auth:switch": AuthSwitch,
+  "config:host": ConfigHost,
   completions: Completions,
   "skills:install": SkillsInstall,
   "self-update": SelfUpdate,
