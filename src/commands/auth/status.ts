@@ -6,6 +6,7 @@ import {
   environmentOf,
 } from "../../core/accounts.js";
 import { EufaturoCommand } from "../../core/command.js";
+import { signIns } from "../../core/config-store.js";
 import {
   API_KEY_ENV_VAR,
   apiKeyFromEnvironment,
@@ -13,9 +14,10 @@ import {
 } from "../../core/settings.js";
 
 export default class AuthStatus extends EufaturoCommand {
-  static override description = "Show the companies you are signed in to";
+  static override description =
+    "List the companies you are signed in to, and the one commands use";
 
-  static override aliases = ["whoami"];
+  static override aliases = ["auth:list", "whoami"];
 
   static override examples = cli("auth:status", "auth:status --json");
 
@@ -25,22 +27,24 @@ export default class AuthStatus extends EufaturoCommand {
     const key = apiKeyFromEnvironment();
     const usesEnvironment = key !== null;
     const environment = key === null ? undefined : environmentOf(key);
-    const accounts = this.store.accounts();
+    const host = apiUrl();
+    const accounts = signIns().map((signIn) => ({
+      ...signIn,
+      current: signIn.current && !usesEnvironment,
+    }));
 
     if (!usesEnvironment && accounts.length === 0) {
       currentAccount(this.store);
     }
 
-    const current = usesEnvironment ? null : this.store.defaultAccount();
-    const isCurrent = (id: string) => current?.company.id === id;
-
     this.respond({
-      host: apiUrl(),
+      host,
       source: usesEnvironment ? "environment" : "config",
       ...(environment === undefined ? {} : { environment }),
       accounts: accounts.map((account) => ({
         ...accountOutput(account),
-        current: isCurrent(account.company.id),
+        host: account.host,
+        current: account.current,
       })),
     });
 
@@ -51,16 +55,32 @@ export default class AuthStatus extends EufaturoCommand {
     }
 
     if (accounts.length > 0) {
+      const elsewhere = accounts.some((account) => account.host !== host);
+
       ui.table({
-        headers: ["Company", "ID", "Environment", "Key expires", "Current"],
+        headers: [
+          "Company",
+          "ID",
+          "Environment",
+          ...(elsewhere ? ["Host"] : []),
+          "Key expires",
+          "Current",
+        ],
         rows: accounts.map((account) => [
           account.company.name,
           account.company.id,
           environmentLabel(account),
+          ...(elsewhere ? [new URL(account.host).host] : []),
           account.expires_at?.slice(0, 10) ?? "Never",
-          isCurrent(account.company.id) ? "Yes" : "",
+          account.current ? "Yes" : "",
         ]),
       });
+    }
+
+    if (!usesEnvironment && !accounts.some(({ current }) => current)) {
+      ui.info(
+        "Commands have no company to use. Run `eufaturo auth:switch` to choose one.",
+      );
     }
   }
 }

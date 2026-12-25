@@ -12,7 +12,7 @@ Run `eufaturo --help` for every command and `eufaturo <command> --help` for one 
 
 Run `eufaturo auth:status`. It says which company commands use and whether it is `live` or `test`. **Documents issued in a `live` company are real and legally binding.** Tell the user which company you are about to change.
 
-If nobody is signed in, ask the user to run `eufaturo auth`, which needs their browser. `auth:status` also shows the `host` commands go to; only change it with `eufaturo config:host` when the user asks. Each host has its own sign-ins. In CI, a key goes in `EUFATURO_API_KEY`. Never print a key.
+If nobody is signed in, ask the user to run `eufaturo auth`, which needs their browser. `auth:status` also shows the `host` commands go to; only change it with `eufaturo config:host` when the user asks. Each host has its own sign-ins, and `eufaturo auth:switch` can move to a company on another host. In CI, a key goes in `EUFATURO_API_KEY`. Never print a key.
 
 ## Ask the user first
 

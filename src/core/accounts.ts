@@ -1,4 +1,4 @@
-import type { Account, ConfigStore } from "./config-store.js";
+import type { Account, ConfigStore, SignIn } from "./config-store.js";
 import { authRequired, EufaturoError } from "./errors.js";
 import { API_KEY_ENV_VAR, apiKeyFromEnvironment } from "./settings.js";
 
@@ -13,10 +13,27 @@ export const accountOutput = (account: Account) => ({
   expires_at: account.expires_at,
 });
 
-export function findAccount(
-  accounts: readonly Account[],
+const isNamed =
+  (wanted: string) =>
+  ({ company }: Account): boolean =>
+    company.id === wanted ||
+    company.name.toLowerCase() === wanted.toLowerCase();
+
+/** The host in use comes first, so the same company on another one is never chosen by surprise. */
+export function findSignIn(
+  signIns: readonly SignIn[],
   wanted: string,
-): Account {
+  host: string,
+): SignIn {
+  const here = signIns.filter((signIn) => signIn.host === host);
+
+  return findAccount(here.some(isNamed(wanted)) ? here : signIns, wanted);
+}
+
+export function findAccount<T extends Account>(
+  accounts: readonly T[],
+  wanted: string,
+): T {
   const byId = accounts.find(({ company }) => company.id === wanted);
 
   if (byId !== undefined) {
