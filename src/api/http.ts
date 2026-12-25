@@ -38,7 +38,9 @@ export async function request(input: Request): Promise<Response> {
     } catch (error) {
       if (failures === 0 && !(repeatable && mayHaveArrived(error))) {
         throw new EufaturoError(
-          `Could not reach Eufaturo at \`${apiUrl()}\`.`,
+          isUntrusted(error)
+            ? `Could not trust the certificate of \`${apiUrl()}\`. If this computer trusts it, set \`NODE_USE_SYSTEM_CA=1\` so the CLI does too.`
+            : `Could not reach Eufaturo at \`${apiUrl()}\`.`,
           {
             code: "connection_failed",
             cause: error,
@@ -112,6 +114,15 @@ const LOST_BY_GATEWAY = new Set([502, 504]);
 
 class GatewayError extends Error {}
 
+/** A certificate from an issuer Node does not know, as a server of one's own often has. */
+const UNTRUSTED_CERTIFICATE = new Set([
+  "UNABLE_TO_GET_ISSUER_CERT",
+  "UNABLE_TO_GET_ISSUER_CERT_LOCALLY",
+  "UNABLE_TO_VERIFY_LEAF_SIGNATURE",
+  "SELF_SIGNED_CERT_IN_CHAIN",
+  "DEPTH_ZERO_SELF_SIGNED_CERT",
+]);
+
 const BROKEN_CONNECTION = new Set([
   "ECONNRESET",
   "EPIPE",
@@ -121,13 +132,17 @@ const BROKEN_CONNECTION = new Set([
   "UND_ERR_SOCKET",
 ]);
 
-function mayHaveArrived(error: unknown): boolean {
-  const { name, cause } = error as Error;
+const causeOf = (error: unknown): string =>
+  ((error as Error).cause as { code?: string } | undefined)?.code ?? "";
 
+const isUntrusted = (error: unknown): boolean =>
+  UNTRUSTED_CERTIFICATE.has(causeOf(error));
+
+function mayHaveArrived(error: unknown): boolean {
   return (
     error instanceof GatewayError ||
-    name === "TimeoutError" ||
-    BROKEN_CONNECTION.has((cause as { code?: string } | undefined)?.code ?? "")
+    (error as Error).name === "TimeoutError" ||
+    BROKEN_CONNECTION.has(causeOf(error))
   );
 }
 

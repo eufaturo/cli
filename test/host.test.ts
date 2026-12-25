@@ -296,3 +296,29 @@ test("sign-ins from an earlier version still work, and learn their host", async 
   await runCommand(command("auth:switch"), ["Old"]);
   assert.equal(JSON.parse(readFileSync(path, "utf8")).host, OTHER);
 });
+
+test("says when the host's certificate is not trusted", async (t) => {
+  await setUp(t);
+  new ConfigStore().save(account("c1", "Padaria"));
+
+  const fails = (code: string) =>
+    t.mock.method(globalThis, "fetch", async () => {
+      throw new TypeError("fetch failed", { cause: { code } });
+    });
+
+  fails("UNABLE_TO_GET_ISSUER_CERT_LOCALLY");
+
+  const untrusted = await runCommand(command("customer:list"));
+
+  assert.equal(untrusted.error?.code, "connection_failed");
+  assert.match(
+    untrusted.error?.message ?? "",
+    /certificate.*NODE_USE_SYSTEM_CA=1/,
+  );
+
+  fails("ENOTFOUND");
+
+  const { error } = await runCommand(command("customer:list"));
+
+  assert.match(error?.message ?? "", /Could not reach Eufaturo/);
+});
