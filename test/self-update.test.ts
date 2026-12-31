@@ -79,7 +79,7 @@ test("updates with the installer it came from, then its agent skills", async (t)
     skills: [],
   });
   assert.deepEqual(asked(), [
-    `npm install --global ${NAME}@9.0.0`,
+    `npm install --global --prefer-online ${NAME}@9.0.0`,
     "eufaturo --version",
     "eufaturo skills:install --update --json",
   ]);

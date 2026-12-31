@@ -126,7 +126,11 @@ export function installerOf(
     : null;
 }
 
-/** The version is spelled out, so an old answer kept by the package manager can't stand in for it. */
+/**
+ * The version is spelled out, so an older one can't be installed in its place. npm also keeps a
+ * package's list of versions for five minutes, and says a newer one doesn't exist unless told to
+ * look again.
+ */
 export function installCommand(
   installer: Installer,
   name: string,
@@ -136,7 +140,7 @@ export function installCommand(
 
   switch (installer) {
     case "npm":
-      return ["npm", "install", "--global", target];
+      return ["npm", "install", "--global", "--prefer-online", target];
     case "yarn":
       return ["yarn", "global", "add", target];
     default:
