@@ -33,7 +33,11 @@ import { StockAdd, StockRemove } from "./commands/stock/move.js";
 import StockTransfer from "./commands/stock/transfer.js";
 import type { Resource } from "./core/resource.js";
 import { customerAddresses, customers } from "./resources/customers.js";
-import { documents, recurringInvoices } from "./resources/documents.js";
+import {
+  documents,
+  failedInvoice,
+  recurringInvoices,
+} from "./resources/documents.js";
 import { products } from "./resources/products.js";
 import {
   brands,
@@ -191,17 +195,20 @@ export const COMMANDS: Commands = {
     verb: "pause",
     done: "paused",
     description: "Pause a recurring invoice",
+    choice: failedInvoice,
   }),
   "recurring-invoice:resume": actionCommand(recurringInvoices, {
     verb: "resume",
     done: "resumed",
     description: "Resume a paused recurring invoice",
+    choice: failedInvoice,
     confirm: true,
   }),
   "recurring-invoice:end": actionCommand(recurringInvoices, {
     verb: "end",
     done: "ended",
     description: "End a recurring invoice for good",
+    choice: failedInvoice,
     confirm: true,
   }),
 

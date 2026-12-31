@@ -102,3 +102,18 @@ export const recurringInvoices: Resource = {
   ],
   data: true,
 };
+
+/** What pausing, resuming and ending ask when an invoice is still waiting to be made. */
+export const failedInvoice = {
+  key: "failed_invoice",
+  flag: "failed-invoice",
+  label: "Invoice that could not be made",
+  description:
+    "Whether to still make an invoice that could not be made, or leave it out",
+  options: {
+    issue: (invoice: FlatRecord) =>
+      invoice.issuing === "draft" ? "Still prepare it" : "Still issue it",
+    skip: (invoice: FlatRecord) =>
+      invoice.issuing === "draft" ? "Don't prepare it" : "Don't issue it",
+  },
+};

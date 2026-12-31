@@ -130,6 +130,8 @@ A recurring invoice is made as a draft, and bills nobody until `recurring-invoic
 }
 ```
 
+When an invoice could not be made, `recurring-invoice:pause`, `recurring-invoice:end` and sometimes `recurring-invoice:resume` are refused until you say what happens to it, and the error names the periods waiting. Show the user those periods and ask, never choose for them. Then pass `--failed-invoice=issue` to still make it, or `--failed-invoice=skip` to leave it out. One choice covers every period.
+
 A shipping method prices by weight in grams, or by order amount in cents:
 
 ```json shipping-method

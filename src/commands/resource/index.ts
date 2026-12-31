@@ -1,6 +1,8 @@
+import { EXIT_CODES } from "@laravel/baton/core";
 import type { Ui } from "@laravel/baton/headless";
 import { cli, listFlags } from "@laravel/baton/oclif";
 import { Args, Flags } from "@oclif/core";
+import { ApiError } from "../../api/errors.js";
 import type { Query, RecordsApi } from "../../api/records.js";
 import { companyFlag } from "../../core/command.js";
 import { EufaturoError } from "../../core/errors.js";
@@ -543,6 +545,17 @@ export type RecordAction = {
   confirm?: boolean;
   /** The record is out of the lists, so only its id will find it. */
   byIdOnly?: boolean;
+  /** Something the API may refuse to go on without, which only a person can decide. */
+  choice?: ActionChoice;
+};
+
+export type ActionChoice = {
+  /** What the API calls it, in the request and when it refuses one without it. */
+  key: string;
+  flag: string;
+  label: string;
+  description: string;
+  options: Record<string, (record: FlatRecord) => string>;
 };
 
 export const restoreCommand = (resource: Resource) =>
@@ -554,7 +567,7 @@ export const restoreCommand = (resource: Resource) =>
   });
 
 export function actionCommand(resource: Resource, action: RecordAction) {
-  const { verb, done, byIdOnly = false, confirm = false } = action;
+  const { verb, done, byIdOnly = false, confirm = false, choice } = action;
 
   return class Action extends ResourceCommand {
     static override description = action.description;
@@ -571,6 +584,14 @@ export function actionCommand(resource: Resource, action: RecordAction) {
       ...(confirm
         ? { force: Flags.boolean({ description: "Skip confirmation" }) }
         : {}),
+      ...(choice === undefined
+        ? {}
+        : {
+            [choice.flag]: Flags.string({
+              description: choice.description,
+              options: Object.keys(choice.options),
+            }),
+          }),
     };
 
     async run(): Promise<void> {
@@ -603,9 +624,28 @@ export function actionCommand(resource: Resource, action: RecordAction) {
         );
       }
 
-      await ui.spin(`${sentence(verb)}...`, () =>
-        api.act(`${pathOf(path, id)}/${verb}`),
-      );
+      const act = (body?: Record<string, string>) =>
+        ui.spin(`${sentence(verb)}...`, () =>
+          api.act(`${pathOf(path, id)}/${verb}`, body),
+        );
+
+      if (choice === undefined || before === undefined) {
+        await act();
+      } else {
+        const chosen = (flags as Record<string, unknown>)[choice.flag];
+
+        if (typeof chosen === "string") {
+          await act({ [choice.key]: chosen });
+        } else {
+          try {
+            await act();
+          } catch (error) {
+            const answer = await this.decide(ui, choice, before, error);
+
+            await act({ [choice.key]: answer });
+          }
+        }
+      }
 
       const after = await this.read(
         ui,
@@ -619,6 +659,48 @@ export function actionCommand(resource: Resource, action: RecordAction) {
 
       ui.success(
         `${sentence(resource.noun)} \`${resource.name(after)}\` ${done}.`,
+      );
+    }
+
+    /** Asks for the choice the API refused to go on without. Any other error is thrown again. */
+    async decide(
+      ui: Ui,
+      { key, flag, label, options }: ActionChoice,
+      record: FlatRecord,
+      error: unknown,
+    ): Promise<string> {
+      if (!(error instanceof ApiError) || error.fields?.[key] === undefined) {
+        throw error;
+      }
+
+      const message = error.fields[key].join(" ");
+
+      if (!this.isInteractive) {
+        const flags = Object.keys(options).map(
+          (value) => `\`--${flag}=${value}\``,
+        );
+
+        throw new EufaturoError(`${message} Use ${flags.join(" or ")}.`, {
+          code: "validation_failed",
+          exitCode: EXIT_CODES.validation,
+          fields: error.fields,
+        });
+      }
+
+      ui.warning(message);
+
+      const { undecidedPrompt } = await import(
+        "../../core/undecided-prompt.js"
+      );
+
+      return ui.ask(
+        undecidedPrompt({
+          label,
+          options: Object.entries(options).map(([value, labelFor]) => ({
+            value,
+            label: labelFor(record),
+          })),
+        }),
       );
     }
   };
