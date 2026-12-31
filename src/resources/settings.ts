@@ -210,6 +210,8 @@ export const paymentMethods: Resource = {
         bank_transfer: "Bank transfer",
         multibanco: "Multibanco",
         mb_way: "MB WAY",
+        gift_card: "Gift card",
+        social_voucher: "Meal or education voucher",
         other: "Other",
       },
       required: true,

@@ -509,6 +509,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/locations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Locations */
+        get: operations["api.v1.locations.list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/payment-conditions": {
         parameters: {
             query?: never;
@@ -786,6 +803,201 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/v1/products/{product}/changes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The Product */
+                product: string;
+            };
+            cookie?: never;
+        };
+        /** List Product Changes */
+        get: operations["api.v1.product.changes.list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/products/{product}/variants": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The Product */
+                product: string;
+            };
+            cookie?: never;
+        };
+        /** List Product Variants */
+        get: operations["api.v1.product.variants.list"];
+        put?: never;
+        /** Create Product Variant */
+        post: operations["api.v1.product.variant.create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/products/{product}/variants/{variant}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The Product */
+                product: string;
+                /** @description The Variant */
+                variant: string;
+            };
+            cookie?: never;
+        };
+        /** Get Product Variant */
+        get: operations["api.v1.product.variant.show"];
+        put?: never;
+        post?: never;
+        /** Delete Removed Variant */
+        delete: operations["api.v1.product.variant.delete"];
+        options?: never;
+        head?: never;
+        /** Update Product Variant */
+        patch: operations["api.v1.product.variant.update"];
+        trace?: never;
+    };
+    "/v1/products/{product}/variants/{variant}/unarchive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The Product */
+                product: string;
+                /** @description The Variant */
+                variant: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Product Variant */
+        post: operations["api.v1.product.variant.unarchive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/products/{product}/variants/{variant}/photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The Product */
+                product: string;
+                /** @description The Variant */
+                variant: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Product Variant */
+        post: operations["api.v1.product.variant.photo.update"];
+        /** Delete Product Variant */
+        delete: operations["api.v1.product.variant.photo.delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/product-options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Product Options */
+        get: operations["api.v1.product-options.list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/products/{product}/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The Product */
+                product: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Product Option */
+        post: operations["api.v1.product.option.create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/products/{product}/options/{option}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The Product */
+                product: string;
+                /** @description The Option */
+                option: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Removed Option */
+        delete: operations["api.v1.product.option.delete"];
+        options?: never;
+        head?: never;
+        /** Update Product Option */
+        patch: operations["api.v1.product.option.update"];
+        trace?: never;
+    };
+    "/v1/products/{product}/options/{option}/values/{value}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The Product */
+                product: string;
+                /** @description The Option */
+                option: string;
+                /** @description The Value */
+                value: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Product Option */
+        delete: operations["api.v1.product.option.value.delete"];
+        options?: never;
+        head?: never;
+        /** Update Product Option */
+        patch: operations["api.v1.product.option.value.update"];
         trace?: never;
     };
     "/v1/products/{variant}/prices": {
@@ -1678,7 +1890,7 @@ export interface components {
                 is_active: boolean;
                 is_default: boolean;
                 /** @enum {string} */
-                type: "cash" | "card" | "cheque" | "bank_transfer" | "multibanco" | "mb_way" | "other";
+                type: "cash" | "card" | "cheque" | "bank_transfer" | "multibanco" | "mb_way" | "gift_card" | "social_voucher" | "other";
                 name: string;
                 settings: Record<string, never>;
                 created_at: components["schemas"]["Date"];
@@ -2009,6 +2221,8 @@ export interface components {
                 is_shipping: boolean;
                 is_advance: boolean;
                 advance_id: string | null;
+                product_id: string | null;
+                variant_id: string | null;
                 /** @enum {string|null} */
                 type: "product" | "service" | "other" | "tax" | "special_tax" | null;
                 code: string | null;
@@ -2357,6 +2571,50 @@ export interface components {
         DocumentDownloadResponse: {
             data: components["schemas"]["DocumentDownload"];
         };
+        Location: {
+            /**
+             * @example locations
+             * @constant
+             */
+            type: "locations";
+            /** @example 1 */
+            id: string;
+            attributes: {
+                /** @enum {string} */
+                type: "store" | "warehouse";
+                name: string;
+                is_default: boolean;
+                email: string | null;
+                address: components["schemas"]["Address"] | null;
+                created_at: components["schemas"]["Date"];
+                updated_at: components["schemas"]["Date"];
+                deleted_at: components["schemas"]["Date"] | null;
+            };
+            relationships?: Record<string, never>;
+            links?: {
+                [key: string]: string;
+            };
+            meta?: {
+                [key: string]: unknown;
+            };
+        };
+        LocationCollection: {
+            data: components["schemas"]["Location"][];
+            meta?: {
+                page?: {
+                    currentPage?: number;
+                    lastPage?: number;
+                    perPage?: number;
+                    total?: number;
+                };
+            };
+            links?: {
+                first?: string | null;
+                last?: string | null;
+                prev?: string | null;
+                next?: string | null;
+            };
+        };
         PaymentCondition: {
             /**
              * @example payment_conditions
@@ -2458,6 +2716,15 @@ export interface components {
                 name: string | null;
                 description: string | null;
                 prices_include_vat: boolean;
+                stock_control: boolean;
+                /** @enum {string} */
+                stock_type: "goods" | "raw_material" | "finished" | "by_products" | "products_in_progress";
+                exemption_code: string | null;
+                supplier_details: {
+                    id: string;
+                    reference: string | null;
+                    cost_price: components["schemas"]["Money"] | null;
+                }[] | null;
                 created_at: components["schemas"]["Date"];
                 updated_at: components["schemas"]["Date"];
                 archived_at: components["schemas"]["Date"] | null;
@@ -2500,6 +2767,16 @@ export interface components {
                          * @constant
                          */
                         type: "suppliers";
+                        id: string;
+                    }[];
+                };
+                options?: {
+                    data: {
+                        /**
+                         * @example product_options
+                         * @constant
+                         */
+                        type: "product_options";
                         id: string;
                     }[];
                 };
@@ -2569,28 +2846,20 @@ export interface components {
                 [key: string]: unknown;
             };
         };
-        ProductVariant: {
+        ProductOption: {
             /**
-             * @example product_variants
+             * @example product_options
              * @constant
              */
-            type: "product_variants";
+            type: "product_options";
             /** @example 1 */
             id: string;
             attributes: {
                 name: string;
-                sku: string | null;
-                barcode: string | null;
-                gtin: string | null;
-                mpn: string | null;
-                is_default: boolean;
-                is_active: boolean;
-                prices: {
-                    price_group_id: string;
-                    price_group: string;
-                    is_default: boolean;
-                    price: components["schemas"]["Money"];
-                    compare_price: components["schemas"]["Money"] | null;
+                shared: boolean;
+                values: {
+                    id: string;
+                    value: string;
                 }[];
                 created_at: components["schemas"]["Date"];
                 updated_at: components["schemas"]["Date"];
@@ -2603,9 +2872,63 @@ export interface components {
                 [key: string]: unknown;
             };
         };
+        ProductVariant: {
+            /**
+             * @example product_variants
+             * @constant
+             */
+            type: "product_variants";
+            /** @example 1 */
+            id: string;
+            attributes: {
+                name: string;
+                option_values: {
+                    option_id: string;
+                    name: string;
+                    value_id: string;
+                    value: string;
+                }[];
+                sku: string | null;
+                barcode: string | null;
+                gtin: string | null;
+                mpn: string | null;
+                length: number | null;
+                width: number | null;
+                height: number | null;
+                /** @enum {string} */
+                dimension_unit: "cm" | "mm" | "m" | "in";
+                weight: number | null;
+                /** @enum {string} */
+                weight_unit: "kg" | "g" | "lb" | "oz";
+                /** @enum {string} */
+                purchasable_mode: "always" | "in_stock" | "backorder";
+                low_stock_threshold: number | null;
+                photo_url: string | null;
+                is_default: boolean;
+                is_active: boolean;
+                prices: {
+                    price_group_id: string;
+                    price_group: string;
+                    is_default: boolean;
+                    price: components["schemas"]["Money"];
+                    compare_price: components["schemas"]["Money"] | null;
+                }[];
+                cost_price: components["schemas"]["Money"] | null;
+                created_at: components["schemas"]["Date"];
+                updated_at: components["schemas"]["Date"];
+                archived_at: components["schemas"]["Date"] | null;
+            };
+            relationships?: Record<string, never>;
+            links?: {
+                [key: string]: string;
+            };
+            meta?: {
+                [key: string]: unknown;
+            };
+        };
         ProductCollection: {
             data: components["schemas"]["Product"][];
-            included?: (components["schemas"]["Unit"] | components["schemas"]["Brand"] | components["schemas"]["Category"] | components["schemas"]["Supplier"] | components["schemas"]["ProductVariant"])[];
+            included?: (components["schemas"]["Unit"] | components["schemas"]["Brand"] | components["schemas"]["Category"] | components["schemas"]["Supplier"] | components["schemas"]["ProductOption"] | components["schemas"]["ProductVariant"])[];
             meta?: {
                 page?: {
                     currentPage?: number;
@@ -2623,7 +2946,7 @@ export interface components {
         };
         ProductResponse: {
             data: components["schemas"]["Product"];
-            included?: (components["schemas"]["Unit"] | components["schemas"]["Brand"] | components["schemas"]["Category"] | components["schemas"]["Supplier"] | components["schemas"]["ProductVariant"])[];
+            included?: (components["schemas"]["Unit"] | components["schemas"]["Brand"] | components["schemas"]["Category"] | components["schemas"]["Supplier"] | components["schemas"]["ProductOption"] | components["schemas"]["ProductVariant"])[];
         };
         Archived: {
             type: string;
@@ -2643,8 +2966,130 @@ export interface components {
         ArchivedResponse: {
             data: components["schemas"]["Archived"];
         };
+        ProductChange: {
+            type: string;
+            /** @example 1 */
+            id: string;
+            attributes: {
+                description: string;
+                changes: {
+                    label: string;
+                    old: string | null;
+                    new: string | null;
+                }[];
+                by: string;
+                created_at: components["schemas"]["Date"];
+            };
+            relationships?: Record<string, never>;
+            links?: {
+                [key: string]: string;
+            };
+            meta?: {
+                [key: string]: unknown;
+            };
+        };
+        ProductChangeCollection: {
+            data: components["schemas"]["ProductChange"][];
+            meta?: {
+                page?: {
+                    currentPage?: number;
+                    lastPage?: number;
+                    perPage?: number;
+                    total?: number;
+                };
+            };
+            links?: {
+                first?: string | null;
+                last?: string | null;
+                prev?: string | null;
+                next?: string | null;
+            };
+        };
+        ProductVariantCollection: {
+            data: components["schemas"]["ProductVariant"][];
+            meta?: {
+                page?: {
+                    currentPage?: number;
+                    lastPage?: number;
+                    perPage?: number;
+                    total?: number;
+                };
+            };
+            links?: {
+                first?: string | null;
+                last?: string | null;
+                prev?: string | null;
+                next?: string | null;
+            };
+        };
         ProductVariantResponse: {
             data: components["schemas"]["ProductVariant"];
+        };
+        RemovedVariant: {
+            /**
+             * @example product_variants
+             * @constant
+             */
+            type: "product_variants";
+            /** @example 1 */
+            id: string;
+            attributes: {
+                archived: boolean;
+                deleted: boolean;
+            };
+            relationships?: Record<string, never>;
+            links?: {
+                [key: string]: string;
+            };
+            meta?: {
+                [key: string]: unknown;
+            };
+        };
+        RemovedVariantResponse: {
+            data: components["schemas"]["RemovedVariant"];
+        };
+        ProductOptionCollection: {
+            data: components["schemas"]["ProductOption"][];
+            meta?: {
+                page?: {
+                    currentPage?: number;
+                    lastPage?: number;
+                    perPage?: number;
+                    total?: number;
+                };
+            };
+            links?: {
+                first?: string | null;
+                last?: string | null;
+                prev?: string | null;
+                next?: string | null;
+            };
+        };
+        ProductOptionResponse: {
+            data: components["schemas"]["ProductOption"];
+        };
+        RemovedOption: {
+            /**
+             * @example product_options
+             * @constant
+             */
+            type: "product_options";
+            /** @example 1 */
+            id: string;
+            attributes: {
+                removed: boolean;
+                shared: boolean;
+            };
+            relationships?: Record<string, never>;
+            links?: {
+                [key: string]: string;
+            };
+            meta?: {
+                [key: string]: unknown;
+            };
+        };
+        RemovedOptionResponse: {
+            data: components["schemas"]["RemovedOption"];
         };
         StockBalanceList: {
             data: {
@@ -2656,6 +3101,8 @@ export interface components {
                 quantity_in: number;
                 quantity_out: number;
                 quantity_in_stock: number;
+                quantity_reserved: number;
+                quantity_available: number;
             }[];
         };
         Stock: {
@@ -2668,7 +3115,7 @@ export interface components {
             id: string;
             attributes: {
                 /** @enum {string} */
-                type: "in" | "out" | "transfer_in" | "transfer_out" | "adjustment";
+                type: "in" | "out" | "transfer_in" | "transfer_out" | "adjustment" | "cancellation";
                 quantity: number;
                 observation: string | null;
                 created_at: components["schemas"]["Date"];
@@ -2686,31 +3133,6 @@ export interface components {
                     } | null;
                 };
             };
-            links?: {
-                [key: string]: string;
-            };
-            meta?: {
-                [key: string]: unknown;
-            };
-        };
-        Location: {
-            /**
-             * @example locations
-             * @constant
-             */
-            type: "locations";
-            /** @example 1 */
-            id: string;
-            attributes: {
-                name: string;
-                is_default: boolean;
-                email: string | null;
-                address: components["schemas"]["Address"] | null;
-                created_at: components["schemas"]["Date"];
-                updated_at: components["schemas"]["Date"];
-                deleted_at: components["schemas"]["Date"] | null;
-            };
-            relationships?: Record<string, never>;
             links?: {
                 [key: string]: string;
             };
@@ -2972,23 +3394,6 @@ export interface components {
         VehicleResponse: {
             data: components["schemas"]["Vehicle"];
         };
-        LocationCollection: {
-            data: components["schemas"]["Location"][];
-            meta?: {
-                page?: {
-                    currentPage?: number;
-                    lastPage?: number;
-                    perPage?: number;
-                    total?: number;
-                };
-            };
-            links?: {
-                first?: string | null;
-                last?: string | null;
-                prev?: string | null;
-                next?: string | null;
-            };
-        };
         LocationResponse: {
             data: components["schemas"]["Location"];
         };
@@ -3045,8 +3450,6 @@ export interface operations {
                 "page[number]"?: number;
                 /** @description Number of items per page */
                 "page[size]"?: number;
-                /** @description Cursor for cursor-based pagination (alternative to page[number]) */
-                "page[cursor]"?: string;
             };
             header?: never;
             path?: never;
@@ -3225,8 +3628,6 @@ export interface operations {
                 "page[number]"?: number;
                 /** @description Number of items per page */
                 "page[size]"?: number;
-                /** @description Cursor for cursor-based pagination (alternative to page[number]) */
-                "page[cursor]"?: string;
             };
             header?: never;
             path?: never;
@@ -3421,8 +3822,6 @@ export interface operations {
                 "page[number]"?: number;
                 /** @description Number of items per page */
                 "page[size]"?: number;
-                /** @description Cursor for cursor-based pagination (alternative to page[number]) */
-                "page[cursor]"?: string;
             };
             header?: never;
             path?: never;
@@ -3739,8 +4138,6 @@ export interface operations {
                 "page[number]"?: number;
                 /** @description Number of items per page */
                 "page[size]"?: number;
-                /** @description Cursor for cursor-based pagination (alternative to page[number]) */
-                "page[cursor]"?: string;
             };
             header?: never;
             path: {
@@ -4108,8 +4505,6 @@ export interface operations {
                 "page[number]"?: number;
                 /** @description Number of items per page */
                 "page[size]"?: number;
-                /** @description Cursor for cursor-based pagination (alternative to page[number]) */
-                "page[cursor]"?: string;
             };
             header?: never;
             path?: never;
@@ -4166,8 +4561,6 @@ export interface operations {
                 "page[number]"?: number;
                 /** @description Number of items per page */
                 "page[size]"?: number;
-                /** @description Cursor for cursor-based pagination (alternative to page[number]) */
-                "page[cursor]"?: string;
                 /** @description Only the documents in these states. */
                 "statuses[]"?: ("draft" | "final" | "settled" | "cancelled" | "deleted")[];
                 /** @description Only the documents of these types. */
@@ -4244,7 +4637,7 @@ export interface operations {
                      * @example FT abc/00001
                      */
                     recovered_corrected_reference?: string | null;
-                    /** @description The id of the till the document is issued from. */
+                    /** @description The id of the till the document is issued from. The document takes the store of the till. Only simplified invoices, invoice-receipts and credit notes can have one. */
                     till_id?: string | null;
                     /**
                      * Format: date
@@ -4382,6 +4775,8 @@ export interface operations {
                         line_type: "product" | "note";
                         /** @description The id of the product sold on the line. It must be on sale. Required when `lines.*.line_type` is `product`. */
                         product_id?: string;
+                        /** @description The id of the variant sold on the line, one of the product's. Left out, a draft keeps the variant it has of the product, and a new line sells the product's default one. An archived variant can only stay on a draft that already has it. */
+                        variant_id?: string | null;
                         /** @description The unit's id or its symbol. Left out, the product's unit is used. */
                         unit_id?: string | null;
                         /** @description The line's text: the product's description on a product line, the note itself on a note line. */
@@ -4584,7 +4979,7 @@ export interface operations {
                      * @example FT abc/00001
                      */
                     recovered_corrected_reference?: string | null;
-                    /** @description The id of the till the document is issued from. */
+                    /** @description The id of the till the document is issued from. The document takes the store of the till. Only simplified invoices, invoice-receipts and credit notes can have one. */
                     till_id?: string | null;
                     /**
                      * Format: date
@@ -4722,6 +5117,8 @@ export interface operations {
                         line_type: "product" | "note";
                         /** @description The id of the product sold on the line. It must be on sale. Required when `lines.*.line_type` is `product`. */
                         product_id?: string;
+                        /** @description The id of the variant sold on the line, one of the product's. Left out, a draft keeps the variant it has of the product, and a new line sells the product's default one. An archived variant can only stay on a draft that already has it. */
+                        variant_id?: string | null;
                         /** @description The unit's id or its symbol. Left out, the product's unit is used. */
                         unit_id?: string | null;
                         /** @description The line's text: the product's description on a product line, the note itself on a note line. */
@@ -4876,6 +5273,8 @@ export interface operations {
                     stock_shortfall_confirmed?: boolean;
                     /** @description Issues an invoice more than five working days after its supply date. */
                     late_invoice_confirmed?: boolean;
+                    /** @description Confirms that the customer is an individual living abroad who is not buying for a business, so cash for the sale can go up to €10,000 rather than €3,000. */
+                    non_resident_individual_confirmed?: boolean;
                     /** @description Why a credit or debit note corrects its document, when it was not given as the note was made. */
                     reason?: string | null;
                 };
@@ -4951,6 +5350,8 @@ export interface operations {
                     reference?: string | null;
                     /** @description Notes printed on the receipt. */
                     observations?: string | null;
+                    /** @description Confirms that the customer is an individual living abroad who is not buying for a business, so cash for the sale can go up to €10,000 rather than €3,000. */
+                    non_resident_individual_confirmed?: boolean;
                     /** @description How the document was paid: one entry per payment method. */
                     payments: {
                         /** @description The id of an active payment method of the company. */
@@ -5030,7 +5431,7 @@ export interface operations {
                      * @description When payment is due, as dd/mm/yyyy, on or after the note's date.
                      */
                     due_date?: string | null;
-                    /** @description The id of the till the note is issued from. */
+                    /** @description The id of the till the note is issued from. Only a credit note can have one. */
                     till_id?: string | null;
                     /** @description Your own reference for the note. */
                     reference?: string | null;
@@ -5049,10 +5450,15 @@ export interface operations {
                          */
                         source_line_id: "";
                         /**
-                         * @description How much of that line the note corrects. A credit note can give back no more than is left of it.
+                         * @description How much of that line the note corrects. A credit note can give back no more than is left of it. Required unless an amount is sent. Required without `lines.*.amount`.
                          * @example 1
                          */
-                        quantity: number;
+                        quantity?: number | null;
+                        /**
+                         * @description For a credit note, on a line that deducts an advance: how much of the advance to give back, in cents, before VAT, instead of a quantity. No more than the credit notes already issued have left of it.
+                         * @example 3000
+                         */
+                        amount?: number | null;
                         /**
                          * @description For a credit note, whether the returned goods go back into stock (add) or not (ignore).
                          * @enum {string|null}
@@ -5126,7 +5532,7 @@ export interface operations {
                      * @description When payment is due, as dd/mm/yyyy, on or after the note's date.
                      */
                     due_date?: string | null;
-                    /** @description The id of the till the note is issued from. */
+                    /** @description The id of the till the note is issued from. Only a credit note can have one. */
                     till_id?: string | null;
                     /** @description Your own reference for the note. */
                     reference?: string | null;
@@ -5145,10 +5551,15 @@ export interface operations {
                          */
                         source_line_id: "";
                         /**
-                         * @description How much of that line the note corrects. A credit note can give back no more than is left of it.
+                         * @description How much of that line the note corrects. A credit note can give back no more than is left of it. Required unless an amount is sent. Required without `lines.*.amount`.
                          * @example 1
                          */
-                        quantity: number;
+                        quantity?: number | null;
+                        /**
+                         * @description For a credit note, on a line that deducts an advance: how much of the advance to give back, in cents, before VAT, instead of a quantity. No more than the credit notes already issued have left of it.
+                         * @example 3000
+                         */
+                        amount?: number | null;
                         /**
                          * @description For a credit note, whether the returned goods go back into stock (add) or not (ignore).
                          * @enum {string|null}
@@ -5218,8 +5629,6 @@ export interface operations {
                 "page[number]"?: number;
                 /** @description Number of items per page */
                 "page[size]"?: number;
-                /** @description Cursor for cursor-based pagination (alternative to page[number]) */
-                "page[cursor]"?: string;
                 /** @description Only the related documents in these states. */
                 "statuses[]"?: ("draft" | "final" | "settled" | "cancelled" | "deleted")[];
                 /** @description Only the related documents of these types. */
@@ -5249,6 +5658,34 @@ export interface operations {
             422: components["responses"]["ValidationException"];
         };
     };
+    "api.v1.locations.list": {
+        parameters: {
+            query?: {
+                /** @description Page number (offset pagination) */
+                "page[number]"?: number;
+                /** @description Number of items per page */
+                "page[size]"?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Paginated set of `Location` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.api+json": components["schemas"]["LocationCollection"];
+                };
+            };
+            401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
     "api.v1.payment-conditions.list": {
         parameters: {
             query?: {
@@ -5256,8 +5693,6 @@ export interface operations {
                 "page[number]"?: number;
                 /** @description Number of items per page */
                 "page[size]"?: number;
-                /** @description Cursor for cursor-based pagination (alternative to page[number]) */
-                "page[cursor]"?: string;
             };
             header?: never;
             path?: never;
@@ -5456,8 +5891,6 @@ export interface operations {
                 "page[number]"?: number;
                 /** @description Number of items per page */
                 "page[size]"?: number;
-                /** @description Cursor for cursor-based pagination (alternative to page[number]) */
-                "page[cursor]"?: string;
             };
             header?: never;
             path?: never;
@@ -5490,11 +5923,11 @@ export interface operations {
             content: {
                 "application/json": {
                     /**
-                     * @description One of cash, card, cheque, bank_transfer, multibanco, mb_way or other. Only bank transfers and other methods can be added more than once.
+                     * @description One of cash, card, cheque, bank_transfer, multibanco (a payment reference), mb_way, gift_card, social_voucher (meal or education vouchers) or other. Only bank transfers and other methods can be added more than once.
                      * @example bank_transfer
                      * @enum {string}
                      */
-                    type: "cash" | "card" | "cheque" | "bank_transfer" | "multibanco" | "mb_way" | "other";
+                    type: "cash" | "card" | "cheque" | "bank_transfer" | "multibanco" | "mb_way" | "gift_card" | "social_voucher" | "other";
                     /**
                      * @description The payment method's name.
                      * @example My Payment Method Name
@@ -5511,7 +5944,7 @@ export interface operations {
                      */
                     is_default?: boolean;
                     /**
-                     * @description The settings the payment method's type takes: bank_name, iban and bic for a bank transfer, phone for MB WAY, instructions for other. Others are ignored.
+                     * @description The settings the payment method's type takes: bank_name, iban and bic for a bank transfer, phone for MB WAY (the company's mobile number), instructions for other. Others are ignored.
                      * @example {"iban": "PT50000201231234567890154"}
                      */
                     settings?: (string | null)[] | null;
@@ -5615,7 +6048,7 @@ export interface operations {
                      */
                     is_default?: boolean;
                     /**
-                     * @description The settings the payment method's type takes: bank_name, iban and bic for a bank transfer, phone for MB WAY, instructions for other. Others are ignored. Left out, the settings stay as they are.
+                     * @description The settings the payment method's type takes: bank_name, iban and bic for a bank transfer, phone for MB WAY (the company's mobile number), instructions for other. Others are ignored. Left out, the settings stay as they are.
                      * @example {"iban": "PT50000201231234567890154"}
                      */
                     settings?: (string | null)[] | null;
@@ -5672,8 +6105,6 @@ export interface operations {
                 "page[number]"?: number;
                 /** @description Number of items per page */
                 "page[size]"?: number;
-                /** @description Cursor for cursor-based pagination (alternative to page[number]) */
-                "page[cursor]"?: string;
             };
             header?: never;
             path?: never;
@@ -5858,14 +6289,18 @@ export interface operations {
     "api.v1.products.list": {
         parameters: {
             query?: {
-                /** @description Include related resources. Comma-separated. Allowed: unit, brands, categories, suppliers, variants */
+                /** @description Filter by code */
+                "filter[code]"?: string;
+                /** @description Filter by sku */
+                "filter[sku]"?: string;
+                /** @description Filter by barcode */
+                "filter[barcode]"?: string;
+                /** @description Include related resources. Comma-separated. Allowed: unit, brands, categories, suppliers, options, variants */
                 include?: string;
                 /** @description Page number (offset pagination) */
                 "page[number]"?: number;
                 /** @description Number of items per page */
                 "page[size]"?: number;
-                /** @description Cursor for cursor-based pagination (alternative to page[number]) */
-                "page[cursor]"?: string;
             };
             header?: never;
             path?: never;
@@ -5943,7 +6378,7 @@ export interface operations {
                         /** @description The id of one of the company's suppliers. */
                         id: string;
                         /**
-                         * @description What the product costs from this supplier, in cents.
+                         * @description What the product costs from this supplier, in cents. Needs an API key with the "manage the cost of a product" permission.
                          * @example 750
                          */
                         cost_price?: number | null;
@@ -5953,6 +6388,22 @@ export interface operations {
                          */
                         reference?: string | null;
                     }[] | null;
+                    /**
+                     * @description Whether the product's stock is counted. Only a product of type product can have it counted. Left out on a new one, it follows the last product created.
+                     * @example true
+                     */
+                    stock_control?: boolean | null;
+                    /**
+                     * @description What the stock is in the inventory sent to the tax authority: goods, raw_material, finished, by_products or products_in_progress. Null or left out on a new product, goods.
+                     * @example goods
+                     * @enum {string|null}
+                     */
+                    stock_type?: "goods" | "raw_material" | "finished" | "by_products" | "products_in_progress" | null;
+                    /**
+                     * @description The reason lines selling the product charge no VAT, from the tax authority's table. Kept only when the product's tax is 0%. Null uses the company's reason.
+                     * @example M07
+                     */
+                    exemption_code?: string | null;
                     /** @description Whether the product's prices include VAT. Left out on a new product, they do not. */
                     prices_include_vat?: boolean | null;
                     /** @description The prices, one per price group. The list replaces the current prices: a price group left out loses its price. */
@@ -5969,6 +6420,125 @@ export interface operations {
                          * @example 1500
                          */
                         compare_price?: number | null;
+                    }[] | null;
+                    /**
+                     * @description What it costs the company, in cents. Null for none. Needs a price in the default price group, and an API key with the "manage the cost of a product" permission.
+                     * @example 750
+                     */
+                    cost_price?: number | null;
+                    /** @description The product's options, such as size and colour. Sent together with its variants. Required with `variants`. */
+                    options?: {
+                        /**
+                         * @description The name of a new option, the product's own. Leave it out to use a shared option. Required without `options.*.option_id`.
+                         * @example Size
+                         */
+                        name?: string | null;
+                        /** @description The id of one of the company's shared options. Required without `options.*.name`. */
+                        option_id?: string | null;
+                    }[] | null;
+                    /** @description The variants to create. Without options, the product has a single variant and this is left out. Required with `options`. */
+                    variants?: {
+                        /** @description The variant's value of each of the product's options. */
+                        option_values: {
+                            /**
+                             * @description The option's name.
+                             * @example Size
+                             */
+                            name: string;
+                            /**
+                             * @description The value. On a shared option, one it already has.
+                             * @example M
+                             */
+                            value: string;
+                        }[];
+                        /**
+                         * @description Whether it is the variant sold when none is chosen. Without one, it is the first.
+                         * @example true
+                         */
+                        is_default?: boolean | null;
+                        /**
+                         * @description The variant's own code. Each variant of the product has a different one.
+                         * @example SHIRT-RED-L
+                         */
+                        sku?: string | null;
+                        /**
+                         * @description The barcode scanned to sell it.
+                         * @example 5601234567890
+                         */
+                        barcode?: string | null;
+                        /**
+                         * @description The GTIN, of 8, 12, 13 or 14 digits.
+                         * @example 5601234567892
+                         */
+                        gtin?: string | null;
+                        /**
+                         * @description The manufacturer's part number.
+                         * @example MPN-001
+                         */
+                        mpn?: string | null;
+                        /**
+                         * @description The length, in `dimension_unit`.
+                         * @example 30
+                         */
+                        length?: number | null;
+                        /**
+                         * @description The width, in `dimension_unit`.
+                         * @example 20
+                         */
+                        width?: number | null;
+                        /**
+                         * @description The height, in `dimension_unit`.
+                         * @example 5
+                         */
+                        height?: number | null;
+                        /**
+                         * @description The unit of the length, width and height. Defaults to centimetres.
+                         * @example cm
+                         * @enum {string|null}
+                         */
+                        dimension_unit?: "cm" | "mm" | "m" | "in" | null;
+                        /**
+                         * @description The weight, in `weight_unit`.
+                         * @example 0.5
+                         */
+                        weight?: number | null;
+                        /**
+                         * @description The unit of the weight. Defaults to kilograms.
+                         * @example kg
+                         * @enum {string|null}
+                         */
+                        weight_unit?: "kg" | "g" | "lb" | "oz" | null;
+                        /**
+                         * @description When it can be sold: in_stock only while there is stock, backorder also once it runs out, always whatever the stock.
+                         * @example in_stock
+                         * @enum {string|null}
+                         */
+                        purchasable_mode?: "always" | "in_stock" | "backorder" | null;
+                        /**
+                         * @description The stock below which the company is warned, with up to three decimal places. Null uses the company's.
+                         * @example 5
+                         */
+                        low_stock_threshold?: number | null;
+                        /** @description The variant's prices, one per price group. */
+                        prices?: {
+                            /** @description The id of one of the company's price groups. */
+                            price_group_id: string;
+                            /**
+                             * @description The price in cents, without VAT unless the product's `prices_include_vat` is true.
+                             * @example 1250
+                             */
+                            price: number;
+                            /**
+                             * @description The price before a discount, in cents, with or without VAT like the price. Left out or null for none.
+                             * @example 1500
+                             */
+                            compare_price?: number | null;
+                        }[] | null;
+                        /**
+                         * @description What the variant costs the company, in cents. Needs a price in the default price group, and an API key with the "manage the cost of a product" permission.
+                         * @example 750
+                         */
+                        cost_price?: number | null;
                     }[] | null;
                 };
             };
@@ -5992,7 +6562,7 @@ export interface operations {
     "api.v1.product.show": {
         parameters: {
             query?: {
-                /** @description Include related resources. Comma-separated. Allowed: unit, brands, categories, suppliers, variants */
+                /** @description Include related resources. Comma-separated. Allowed: unit, brands, categories, suppliers, options, variants */
                 include?: string;
             };
             header?: never;
@@ -6072,16 +6642,32 @@ export interface operations {
                         /** @description The id of one of the company's suppliers. */
                         id: string;
                         /**
-                         * @description What the product costs from this supplier, in cents.
+                         * @description What the product costs from this supplier, in cents. Left out, a current supplier keeps its cost. Needs an API key with the "manage the cost of a product" permission.
                          * @example 750
                          */
                         cost_price?: number | null;
                         /**
-                         * @description The supplier's own reference for the product.
+                         * @description The supplier's own reference for the product. Left out, a current supplier keeps its reference.
                          * @example SUP-001
                          */
                         reference?: string | null;
                     }[] | null;
+                    /**
+                     * @description Whether the product's stock is counted. Only a product of type product can have it counted. Left out on a new one, it follows the last product created.
+                     * @example true
+                     */
+                    stock_control?: boolean;
+                    /**
+                     * @description What the stock is in the inventory sent to the tax authority: goods, raw_material, finished, by_products or products_in_progress. Null or left out on a new product, goods.
+                     * @example goods
+                     * @enum {string|null}
+                     */
+                    stock_type?: "goods" | "raw_material" | "finished" | "by_products" | "products_in_progress" | null;
+                    /**
+                     * @description The reason lines selling the product charge no VAT, from the tax authority's table. Kept only when the product's tax is 0%. Null uses the company's reason.
+                     * @example M07
+                     */
+                    exemption_code?: string | null;
                     /** @description Whether the product's prices include VAT. Left out on a new product, they do not. */
                     prices_include_vat?: boolean | null;
                     /** @description The prices, one per price group. The list replaces the current prices: a price group left out loses its price. */
@@ -6099,6 +6685,11 @@ export interface operations {
                          */
                         compare_price?: number | null;
                     }[] | null;
+                    /**
+                     * @description What it costs the company, in cents. Null for none. Needs a price in the default price group, and an API key with the "manage the cost of a product" permission.
+                     * @example 750
+                     */
+                    cost_price?: number | null;
                 };
             };
         };
@@ -6199,6 +6790,697 @@ export interface operations {
             422: components["responses"]["ValidationException"];
         };
     };
+    "api.v1.product.changes.list": {
+        parameters: {
+            query?: {
+                /** @description Page number (offset pagination) */
+                "page[number]"?: number;
+                /** @description Number of items per page */
+                "page[size]"?: number;
+            };
+            header?: never;
+            path: {
+                /** @description The Product */
+                product: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Paginated set of `ProductChange` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.api+json": components["schemas"]["ProductChangeCollection"];
+                };
+            };
+            401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["NotFoundHttpException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "api.v1.product.variants.list": {
+        parameters: {
+            query?: {
+                /** @description Filter by archived */
+                "filter[archived]"?: string;
+                /** @description Page number (offset pagination) */
+                "page[number]"?: number;
+                /** @description Number of items per page */
+                "page[size]"?: number;
+            };
+            header?: never;
+            path: {
+                /** @description The Product */
+                product: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Paginated set of `ProductVariant` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.api+json": components["schemas"]["ProductVariantCollection"];
+                };
+            };
+            401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["NotFoundHttpException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "api.v1.product.variant.create": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The Product */
+                product: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description The variant's value of each of the product's options. */
+                    option_values: {
+                        /**
+                         * @description The option's name.
+                         * @example Size
+                         */
+                        name: string;
+                        /**
+                         * @description The value. One the option does not have yet is added to it, unless the option is shared.
+                         * @example XL
+                         */
+                        value: string;
+                    }[];
+                    /**
+                     * @description The variant's own code. Each variant of a product has a different one.
+                     * @example SHIRT-RED-L
+                     */
+                    sku?: string | null;
+                    /**
+                     * @description The barcode scanned to sell it.
+                     * @example 5601234567890
+                     */
+                    barcode?: string | null;
+                    /**
+                     * @description The GTIN, of 8, 12, 13 or 14 digits.
+                     * @example 5601234567892
+                     */
+                    gtin?: string | null;
+                    /**
+                     * @description The manufacturer's part number.
+                     * @example MPN-001
+                     */
+                    mpn?: string | null;
+                    /**
+                     * @description The length, in `dimension_unit`.
+                     * @example 30
+                     */
+                    length?: number | null;
+                    /**
+                     * @description The width, in `dimension_unit`.
+                     * @example 20
+                     */
+                    width?: number | null;
+                    /**
+                     * @description The height, in `dimension_unit`.
+                     * @example 5
+                     */
+                    height?: number | null;
+                    /**
+                     * @description The unit of the length, width and height. Defaults to centimetres.
+                     * @example cm
+                     * @enum {string|null}
+                     */
+                    dimension_unit?: "cm" | "mm" | "m" | "in" | null;
+                    /**
+                     * @description The weight, in `weight_unit`.
+                     * @example 0.5
+                     */
+                    weight?: number | null;
+                    /**
+                     * @description The unit of the weight. Defaults to kilograms.
+                     * @example kg
+                     * @enum {string|null}
+                     */
+                    weight_unit?: "kg" | "g" | "lb" | "oz" | null;
+                    /**
+                     * @description When it can be sold: in_stock only while there is stock, backorder also once it runs out, always whatever the stock.
+                     * @example in_stock
+                     * @enum {string|null}
+                     */
+                    purchasable_mode?: "always" | "in_stock" | "backorder" | null;
+                    /**
+                     * @description The stock below which the company is warned, with up to three decimal places. Null uses the company's.
+                     * @example 5
+                     */
+                    low_stock_threshold?: number | null;
+                    /** @description The prices, one per price group. The list replaces the current prices: a price group left out loses its price. */
+                    prices?: {
+                        /** @description The id of one of the company's price groups. */
+                        price_group_id: string;
+                        /**
+                         * @description The price in cents, without VAT unless the product's `prices_include_vat` is true.
+                         * @example 1250
+                         */
+                        price: number;
+                        /**
+                         * @description The price before a discount, in cents, with or without VAT like the price. Left out or null for none.
+                         * @example 1500
+                         */
+                        compare_price?: number | null;
+                    }[] | null;
+                    /**
+                     * @description What it costs the company, in cents. Null for none. Needs a price in the default price group, and an API key with the "manage the cost of a product" permission.
+                     * @example 750
+                     */
+                    cost_price?: number | null;
+                };
+            };
+        };
+        responses: {
+            /** @description `ProductVariant` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.api+json": components["schemas"]["ProductVariantResponse"];
+                };
+            };
+            401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["NotFoundHttpException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "api.v1.product.variant.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The Product */
+                product: string;
+                /** @description The Variant */
+                variant: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `ProductVariant` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.api+json": components["schemas"]["ProductVariantResponse"];
+                };
+            };
+            401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["NotFoundHttpException"];
+        };
+    };
+    "api.v1.product.variant.delete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The Product */
+                product: string;
+                /** @description The Variant */
+                variant: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `RemovedVariant` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.api+json": components["schemas"]["RemovedVariantResponse"];
+                };
+            };
+            401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["NotFoundHttpException"];
+        };
+    };
+    "api.v1.product.variant.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The Product */
+                product: string;
+                /** @description The Variant */
+                variant: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description The variant's value of each of the product's options. */
+                    option_values?: {
+                        /**
+                         * @description The option's name.
+                         * @example Size
+                         */
+                        name: string;
+                        /**
+                         * @description The value. One the option does not have yet is added to it, unless the option is shared.
+                         * @example XL
+                         */
+                        value: string;
+                    }[];
+                    /**
+                     * @description True makes it the variant sold when none is chosen, in place of the current one. The default variant stops being so only when another takes its place.
+                     * @example true
+                     */
+                    is_default?: boolean;
+                    /**
+                     * @description The variant's own code. Each variant of a product has a different one.
+                     * @example SHIRT-RED-L
+                     */
+                    sku?: string | null;
+                    /**
+                     * @description The barcode scanned to sell it.
+                     * @example 5601234567890
+                     */
+                    barcode?: string | null;
+                    /**
+                     * @description The GTIN, of 8, 12, 13 or 14 digits.
+                     * @example 5601234567892
+                     */
+                    gtin?: string | null;
+                    /**
+                     * @description The manufacturer's part number.
+                     * @example MPN-001
+                     */
+                    mpn?: string | null;
+                    /**
+                     * @description The length, in `dimension_unit`.
+                     * @example 30
+                     */
+                    length?: number | null;
+                    /**
+                     * @description The width, in `dimension_unit`.
+                     * @example 20
+                     */
+                    width?: number | null;
+                    /**
+                     * @description The height, in `dimension_unit`.
+                     * @example 5
+                     */
+                    height?: number | null;
+                    /**
+                     * @description The unit of the length, width and height. Defaults to centimetres.
+                     * @example cm
+                     * @enum {string|null}
+                     */
+                    dimension_unit?: "cm" | "mm" | "m" | "in" | null;
+                    /**
+                     * @description The weight, in `weight_unit`.
+                     * @example 0.5
+                     */
+                    weight?: number | null;
+                    /**
+                     * @description The unit of the weight. Defaults to kilograms.
+                     * @example kg
+                     * @enum {string|null}
+                     */
+                    weight_unit?: "kg" | "g" | "lb" | "oz" | null;
+                    /**
+                     * @description When it can be sold: in_stock only while there is stock, backorder also once it runs out, always whatever the stock.
+                     * @example in_stock
+                     * @enum {string|null}
+                     */
+                    purchasable_mode?: "always" | "in_stock" | "backorder" | null;
+                    /**
+                     * @description The stock below which the company is warned, with up to three decimal places. Null uses the company's.
+                     * @example 5
+                     */
+                    low_stock_threshold?: number | null;
+                    /** @description The prices, one per price group. The list replaces the current prices: a price group left out loses its price. */
+                    prices?: {
+                        /** @description The id of one of the company's price groups. */
+                        price_group_id: string;
+                        /**
+                         * @description The price in cents, without VAT unless the product's `prices_include_vat` is true.
+                         * @example 1250
+                         */
+                        price: number;
+                        /**
+                         * @description The price before a discount, in cents, with or without VAT like the price. Left out or null for none.
+                         * @example 1500
+                         */
+                        compare_price?: number | null;
+                    }[] | null;
+                    /**
+                     * @description What it costs the company, in cents. Null for none. Needs a price in the default price group, and an API key with the "manage the cost of a product" permission.
+                     * @example 750
+                     */
+                    cost_price?: number | null;
+                };
+            };
+        };
+        responses: {
+            /** @description `ProductVariant` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.api+json": components["schemas"]["ProductVariantResponse"];
+                };
+            };
+            401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["NotFoundHttpException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "api.v1.product.variant.unarchive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The Product */
+                product: string;
+                /** @description The Variant */
+                variant: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `ProductVariant` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.api+json": components["schemas"]["ProductVariantResponse"];
+                };
+            };
+            401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["NotFoundHttpException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "api.v1.product.variant.photo.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The Product */
+                product: string;
+                /** @description The Variant */
+                variant: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /**
+                     * Format: binary
+                     * @description The image file, sent as multipart/form-data: JPG, PNG or WebP, up to 10 MB and 8000 pixels wide and high. It replaces the photo the variant has.
+                     */
+                    photo: string;
+                };
+            };
+        };
+        responses: {
+            /** @description `ProductVariant` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.api+json": components["schemas"]["ProductVariantResponse"];
+                };
+            };
+            401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["NotFoundHttpException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "api.v1.product.variant.photo.delete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The Product */
+                product: string;
+                /** @description The Variant */
+                variant: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `ProductVariant` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.api+json": components["schemas"]["ProductVariantResponse"];
+                };
+            };
+            401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["NotFoundHttpException"];
+        };
+    };
+    "api.v1.product-options.list": {
+        parameters: {
+            query?: {
+                /** @description Page number (offset pagination) */
+                "page[number]"?: number;
+                /** @description Number of items per page */
+                "page[size]"?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Paginated set of `ProductOption` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.api+json": components["schemas"]["ProductOptionCollection"];
+                };
+            };
+            401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "api.v1.product.option.create": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The Product */
+                product: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * @description The name of a new option, the product's own. Leave it out to use a shared option. Required without `option_id`.
+                     * @example Size
+                     */
+                    name?: string;
+                    /** @description The id of one of the company's shared options. Required without `name`. */
+                    option_id?: string;
+                    /**
+                     * @description The value the product's current variants take. On a shared option, one of its values.
+                     * @example M
+                     */
+                    value: string;
+                };
+            };
+        };
+        responses: {
+            /** @description `ProductOption` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.api+json": components["schemas"]["ProductOptionResponse"];
+                };
+            };
+            401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["NotFoundHttpException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "api.v1.product.option.delete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The Product */
+                product: string;
+                /** @description The Option */
+                option: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `RemovedOption` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.api+json": components["schemas"]["RemovedOptionResponse"];
+                };
+            };
+            401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["NotFoundHttpException"];
+        };
+    };
+    "api.v1.product.option.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The Product */
+                product: string;
+                /** @description The Option */
+                option: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * @description The option's new name.
+                     * @example Size
+                     */
+                    name: string;
+                };
+            };
+        };
+        responses: {
+            /** @description `ProductOption` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.api+json": components["schemas"]["ProductOptionResponse"];
+                };
+            };
+            401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["NotFoundHttpException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "api.v1.product.option.value.delete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The Product */
+                product: string;
+                /** @description The Option */
+                option: string;
+                /** @description The Value */
+                value: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `ProductOption` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.api+json": components["schemas"]["ProductOptionResponse"];
+                };
+            };
+            401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["NotFoundHttpException"];
+        };
+    };
+    "api.v1.product.option.value.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The Product */
+                product: string;
+                /** @description The Option */
+                option: string;
+                /** @description The Value */
+                value: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * @description The value's new text.
+                     * @example Extra large
+                     */
+                    value: string;
+                };
+            };
+        };
+        responses: {
+            /** @description `ProductOption` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.api+json": components["schemas"]["ProductOptionResponse"];
+                };
+            };
+            401: components["responses"]["UnauthorizedException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["NotFoundHttpException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
     "api.v1.product.prices.update": {
         parameters: {
             query?: never;
@@ -6281,8 +7563,6 @@ export interface operations {
                 "page[number]"?: number;
                 /** @description Number of items per page */
                 "page[size]"?: number;
-                /** @description Cursor for cursor-based pagination (alternative to page[number]) */
-                "page[cursor]"?: string;
             };
             header?: never;
             path: {
@@ -6457,8 +7737,6 @@ export interface operations {
                 "page[number]"?: number;
                 /** @description Number of items per page */
                 "page[size]"?: number;
-                /** @description Cursor for cursor-based pagination (alternative to page[number]) */
-                "page[cursor]"?: string;
                 /** @description Only the recurring invoices in these states. */
                 "statuses[]"?: ("draft" | "active" | "paused" | "ended")[];
             };
@@ -6526,7 +7804,7 @@ export interface operations {
                      * @example FT abc/00001
                      */
                     recovered_corrected_reference?: string | null;
-                    /** @description The id of the till the document is issued from. */
+                    /** @description The id of the till the document is issued from. The document takes the store of the till. Only simplified invoices, invoice-receipts and credit notes can have one. */
                     till_id?: string | null;
                     /**
                      * @description A discount on the whole document, as a percentage from 0 to 100.
@@ -6646,6 +7924,8 @@ export interface operations {
                         line_type: "product" | "note";
                         /** @description The id of the product sold on the line. It must be on sale. Required when `lines.*.line_type` is `product`. */
                         product_id?: string;
+                        /** @description The id of the variant sold on the line, one of the product's. Left out, a draft keeps the variant it has of the product, and a new line sells the product's default one. An archived variant can only stay on a draft that already has it. */
+                        variant_id?: string | null;
                         /** @description The unit's id or its symbol. Left out, the product's unit is used. */
                         unit_id?: string | null;
                         /** @description The line's text: the product's description on a product line, the note itself on a note line. */
@@ -6855,7 +8135,7 @@ export interface operations {
                      * @example FT abc/00001
                      */
                     recovered_corrected_reference?: string | null;
-                    /** @description The id of the till the document is issued from. */
+                    /** @description The id of the till the document is issued from. The document takes the store of the till. Only simplified invoices, invoice-receipts and credit notes can have one. */
                     till_id?: string | null;
                     /**
                      * @description A discount on the whole document, as a percentage from 0 to 100.
@@ -6975,6 +8255,8 @@ export interface operations {
                         line_type: "product" | "note";
                         /** @description The id of the product sold on the line. It must be on sale. Required when `lines.*.line_type` is `product`. */
                         product_id?: string;
+                        /** @description The id of the variant sold on the line, one of the product's. Left out, a draft keeps the variant it has of the product, and a new line sells the product's default one. An archived variant can only stay on a draft that already has it. */
+                        variant_id?: string | null;
                         /** @description The unit's id or its symbol. Left out, the product's unit is used. */
                         unit_id?: string | null;
                         /** @description The line's text: the product's description on a product line, the note itself on a note line. */
@@ -7118,7 +8400,14 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string|null} */
+                    failed_invoice?: "issue" | "skip" | null;
+                };
+            };
+        };
         responses: {
             /** @description `RecurringInvoice` */
             200: {
@@ -7145,7 +8434,14 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string|null} */
+                    failed_invoice?: "issue" | "skip" | null;
+                };
+            };
+        };
         responses: {
             /** @description `RecurringInvoice` */
             200: {
@@ -7172,7 +8468,14 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string|null} */
+                    failed_invoice?: "issue" | "skip" | null;
+                };
+            };
+        };
         responses: {
             /** @description `RecurringInvoice` */
             200: {
@@ -7198,8 +8501,6 @@ export interface operations {
                 "page[number]"?: number;
                 /** @description Number of items per page */
                 "page[size]"?: number;
-                /** @description Cursor for cursor-based pagination (alternative to page[number]) */
-                "page[cursor]"?: string;
                 /** @description Only normal sequences, or only the recovery sequences used to issue documents written by hand while the software was unavailable. */
                 kind?: "normal" | "recovery";
             };
@@ -7368,8 +8669,6 @@ export interface operations {
                 "page[number]"?: number;
                 /** @description Number of items per page */
                 "page[size]"?: number;
-                /** @description Cursor for cursor-based pagination (alternative to page[number]) */
-                "page[cursor]"?: string;
             };
             header?: never;
             path?: never;
@@ -7750,8 +9049,6 @@ export interface operations {
                 "page[number]"?: number;
                 /** @description Number of items per page */
                 "page[size]"?: number;
-                /** @description Cursor for cursor-based pagination (alternative to page[number]) */
-                "page[cursor]"?: string;
             };
             header?: never;
             path?: never;
@@ -7780,8 +9077,6 @@ export interface operations {
                 "page[number]"?: number;
                 /** @description Number of items per page */
                 "page[size]"?: number;
-                /** @description Cursor for cursor-based pagination (alternative to page[number]) */
-                "page[cursor]"?: string;
             };
             header?: never;
             path?: never;
@@ -7974,8 +9269,6 @@ export interface operations {
                 "page[number]"?: number;
                 /** @description Number of items per page */
                 "page[size]"?: number;
-                /** @description Cursor for cursor-based pagination (alternative to page[number]) */
-                "page[cursor]"?: string;
             };
             header?: never;
             path?: never;
@@ -8034,8 +9327,6 @@ export interface operations {
                 "page[number]"?: number;
                 /** @description Number of items per page */
                 "page[size]"?: number;
-                /** @description Cursor for cursor-based pagination (alternative to page[number]) */
-                "page[cursor]"?: string;
             };
             header?: never;
             path?: never;
@@ -8090,8 +9381,6 @@ export interface operations {
                 "page[number]"?: number;
                 /** @description Number of items per page */
                 "page[size]"?: number;
-                /** @description Cursor for cursor-based pagination (alternative to page[number]) */
-                "page[cursor]"?: string;
             };
             header?: never;
             path?: never;
@@ -8290,8 +9579,6 @@ export interface operations {
                 "page[number]"?: number;
                 /** @description Number of items per page */
                 "page[size]"?: number;
-                /** @description Cursor for cursor-based pagination (alternative to page[number]) */
-                "page[cursor]"?: string;
             };
             header?: never;
             path?: never;
