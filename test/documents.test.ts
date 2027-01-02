@@ -275,6 +275,52 @@ test("a credit note takes every product line, or part of one", async (t) => {
   assert.equal(wrong.error?.code, "resource_not_found");
 });
 
+test("a note leaves out the deposit on drink containers, which follows the drinks", async (t) => {
+  const line = (id: string, attributes: Record<string, unknown>) => ({
+    type: "document_lines",
+    id,
+    attributes: { line_type: "product", ...attributes },
+  });
+  const drinks = [
+    line("water", { name: "Water", quantity: 6, is_container_deposit: false }),
+    line("volta", { name: "Deposit", quantity: 6, is_container_deposit: true }),
+  ];
+
+  for (const kind of ["credit", "debit"]) {
+    const api = await fakeApi(t, {
+      [`GET /v1/documents/${ID}`]: {
+        body: {
+          data: {
+            ...invoice,
+            relationships: {
+              ...invoice.relationships,
+              lines: { data: drinks.map(({ type, id }) => ({ type, id })) },
+            },
+          },
+          included: drinks,
+        },
+      },
+      "GET /v1/sequences": sequences,
+      [`POST /v1/documents/${ID}/${kind}-note`]: {
+        status: 201,
+        body: { data: { ...invoice, id: "n" } },
+      },
+    });
+    signIn();
+
+    const run = await runCommand(command(`document:${kind}-note`), [
+      ID,
+      "--all",
+    ]);
+
+    assert.equal(run.exitCode, 0, run.stderr);
+    assert.deepEqual(
+      (api.received.at(-1)?.body as { lines?: unknown } | undefined)?.lines,
+      [{ source_line_id: "water", quantity: 6 }],
+    );
+  }
+});
+
 test("downloads the PDF without sending the key, and never over a file", async (t) => {
   const folder = mkdtempSync(join(tmpdir(), "eufaturo-pdf-"));
   t.after(() => rmSync(folder, { recursive: true, force: true }));

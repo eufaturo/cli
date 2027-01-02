@@ -57,8 +57,12 @@ export function noteLines(
   });
 }
 
-/** Lines of text have nothing to correct. */
+/**
+ * Lines of text have nothing to correct, and the deposit on drink containers follows the drinks: the
+ * API works it out, and refuses a note that names it.
+ */
 export const correctable = (document: FlatRecord): readonly FlatRecord[] =>
   recordsIn(document, "lines").filter(
-    ({ line_type }) => line_type === "product",
+    ({ line_type, is_container_deposit }) =>
+      line_type === "product" && is_container_deposit !== true,
   );
