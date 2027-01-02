@@ -104,8 +104,8 @@ test("every action has an address in the API", () => {
       resource === undefined ||
       // Stock is kept under each product, not under its movements.
       topic === "stock" ||
-      // And prices under each variant.
-      id === "product:price" ||
+      // And prices and deposits under each variant.
+      ["product:price", "product:deposit"].includes(id) ||
       ["list", "get", "create", "update", "delete"].includes(verb)
     ) {
       continue;

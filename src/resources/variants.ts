@@ -58,6 +58,10 @@ export const productVariants: Resource = {
       label: "When it can be sold",
       value: SELLABLE[textOf(variant.purchasable_mode)] ?? "",
     },
+    {
+      label: "Deposit containers",
+      value: textOf(variant.deposit_container_count),
+    },
     { label: "Low stock below", value: textOf(variant.low_stock_threshold) },
     {
       label: "Prices",
@@ -156,6 +160,13 @@ export const productVariants: Resource = {
       description:
         "`in_stock` only while there is stock, `backorder` also once it runs out, `always` whatever the stock",
       options: SELLABLE,
+    },
+    {
+      key: "deposit_container_count",
+      kind: "integer",
+      label: "Deposit containers",
+      description:
+        "How many drink containers with a deposit (Volta) each unit has: 1 for a bottle, 6 for a pack of six",
     },
     {
       key: "low_stock_threshold",
