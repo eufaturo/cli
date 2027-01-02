@@ -1,6 +1,6 @@
 {
     "name": "@eufaturo/cli",
-    "version": "0.4.1",
+    "version": "0.5.0",
     "description": "Eufaturo from the terminal, for people and coding agents",
     "license": "MIT",
     "repository": {
