@@ -47,6 +47,7 @@ async function shop(
   t: TestContext,
   variants: ReturnType<typeof variant>[],
   prices_include_vat = false,
+  replies: Parameters<typeof fakeApi>[1] = {},
 ) {
   const product = {
     type: "products",
@@ -77,6 +78,7 @@ async function shop(
         },
       ]),
     ),
+    ...replies,
   });
 
   new ConfigStore().save(account("cmp_1", "Padaria Central"));
@@ -169,7 +171,7 @@ test("a person is asked for the price the way the product keeps it", async (t) =
   await shop(t, [variant(SMALL, "S", []), variant(LARGE, "L", [])], true);
 
   const shown = await renderCommand(command("product:price"), ["Mug"], {
-    answers: { Variant: LARGE, "Price, with VAT": "12.50" },
+    answers: { Variants: [LARGE], "Price, with VAT": "12.50" },
   });
 
   assert.match(
@@ -224,4 +226,126 @@ test("each variant shows its own", async (t) => {
   assert.match(output, /S: Retail €10\.00/);
   assert.match(output, /L: Retail €12\.50/);
   assert.doesNotMatch(output, /│ {2}Price\n/);
+});
+
+const pricesSent = (api: Awaited<ReturnType<typeof shop>>) =>
+  api.received
+    .filter(({ route }) => route.startsWith("PATCH"))
+    .map(({ route, body }) => [
+      route.split("/")[3],
+      (
+        body as { prices: { price_group_id: string; price: number }[] }
+      ).prices.map(({ price_group_id, price }) => [price_group_id, price]),
+    ]);
+
+test("one price is set on several variants, each keeping its others", async (t) => {
+  const variants = [
+    variant(SMALL, "S", [price(RETAIL, 1000), price(WHOLESALE, 800)]),
+    variant(LARGE, "L", [price(RETAIL, 1100)]),
+  ];
+  const both = [
+    [
+      SMALL,
+      [
+        [WHOLESALE, 800],
+        [RETAIL, 1250],
+      ],
+    ],
+    [LARGE, [[RETAIL, 1250]]],
+  ];
+
+  for (const flags of [["--all-variants"], ["--variant=L", "--variant=S"]]) {
+    const api = await shop(t, variants);
+    const run = await runCommand(command("product:price"), [
+      "Mug",
+      "--price=12.50",
+      ...flags,
+    ]);
+
+    assert.equal(run.exitCode, 0, run.stderr);
+    assert.equal((run.json as unknown[]).length, 2);
+    assert.deepEqual(pricesSent(api), both);
+  }
+
+  const shown = await renderCommand(
+    command("product:price"),
+    ["Mug", "--price=12.50"],
+    { answers: { Variants: [SMALL, LARGE] } },
+  );
+
+  assert.match(shown.output, /Price of `Mug, S` in `Retail` set to €12\.50/);
+  assert.match(shown.output, /Price of `Mug, L` in `Retail` set to €12\.50/);
+});
+
+test("a failure halfway says which variants were already changed", async (t) => {
+  await shop(t, [variant(SMALL, "S", []), variant(LARGE, "L", [])], false, {
+    [`PATCH /v1/products/${LARGE}/prices`]: {
+      status: 403,
+      body: { errors: [{ detail: "Not allowed." }] },
+    },
+  });
+
+  const run = await runCommand(command("product:price"), [
+    "Mug",
+    "--all-variants",
+    "--price=12.50",
+  ]);
+
+  assert.notEqual(run.exitCode, 0);
+  assert.match(
+    run.error?.message ?? "",
+    /Could not change the price of Mug, L: .*Already changed: Mug, S\./,
+  );
+});
+
+test("a price is removed from a group, and the others stay", async (t) => {
+  const variants = [
+    variant(SMALL, "S", [price(RETAIL, 1000, 1500), price(WHOLESALE, 800)]),
+    variant(LARGE, "L", [price(RETAIL, 1100)]),
+  ];
+  const api = await shop(t, variants);
+  const remove = command("product:remove-price");
+  const wholesale = ["Mug", "--all-variants", "--price-group-id=wholesale"];
+
+  const unconfirmed = await runCommand(remove, wholesale);
+
+  assert.equal(unconfirmed.error?.code, "force_required");
+  assert.deepEqual(pricesSent(api), []);
+
+  const run = await runCommand(remove, [...wholesale, "--force"]);
+
+  assert.equal(run.exitCode, 0, run.stderr);
+  assert.deepEqual(pricesSent(api), [[SMALL, [[RETAIL, 1000]]]]);
+  assert.deepEqual(api.received.at(-1)?.body, {
+    prices: [{ price_group_id: RETAIL, price: 1000, compare_price: 1500 }],
+  });
+
+  const nowhere = await runCommand(remove, [
+    "Mug",
+    "--variant=L",
+    "--price-group-id=Wholesale",
+    "--force",
+  ]);
+
+  assert.equal(nowhere.error?.code, "resource_not_found");
+
+  const which = await runCommand(remove, ["Mug", "--variant=L", "--force"]);
+
+  assert.match(which.error?.message ?? "", /--price-group-id/);
+});
+
+test("a person is told the cost goes with the price in the default group", async (t) => {
+  const api = await shop(t, [variant(SMALL, "Mug", [price(RETAIL, 1000)])]);
+
+  const shown = await renderCommand(command("product:remove-price"), ["Mug"], {
+    answers: {
+      "Price group": RETAIL,
+      "Remove price of `Mug` from `Retail`?": true,
+    },
+  });
+
+  assert.equal(shown.exitCode, 0, shown.output + shown.stderr);
+  assert.match(shown.output, /default price group/);
+  assert.match(shown.output, /Price of `Mug` removed from `Retail`\./);
+  assert.deepEqual(pricesSent(api), [[SMALL, []]]);
 });

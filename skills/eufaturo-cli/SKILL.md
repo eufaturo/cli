@@ -57,9 +57,11 @@ The sequence, payment method and price group default to the company's own. Choos
 eufaturo product:create --name="Mug" --code=MUG --tax-id=IVA_NOR --unit-id=un --price=12.50
 eufaturo product:price "Mug" --price=13.00
 eufaturo product:price "Mug" --price-group-id="Wholesale" --price=9.00
+eufaturo product:price "Mug" --all-variants --price=13.00
+eufaturo product:remove-price "Mug" --price-group-id="Wholesale" --force
 ```
 
-A price goes in the default price group unless you name another. `prices_include_vat` in `eufaturo product:get "Mug"` says whether the product's prices include VAT: check it before setting one. `eufaturo product:update "Mug" --prices-include-vat=true --force` changes that and leaves the numbers as they are, so set the prices again if they should change too.
+A price goes in the default price group unless you name another. Repeat `--variant` to change several variants, or pass `--all-variants`. Removing the price in the default group also removes what the product costs, which the API keeps with it. `prices_include_vat` in `eufaturo product:get "Mug"` says whether the product's prices include VAT: check it before setting one. `eufaturo product:update "Mug" --prices-include-vat=true --force` changes that and leaves the numbers as they are, so set the prices again if they should change too.
 
 ## Drinks with a deposit (Volta)
 

@@ -20,6 +20,22 @@ export const variantFlags = {
   }),
 };
 
+/** For a command that can change several variants at once. */
+export const variantsFlags = {
+  ...companyFlag,
+  variant: Flags.string({
+    description:
+      "One of the product's variants, by ID, name, SKU or barcode. Repeatable. Only needed when it has more than one",
+    multiple: true,
+  }),
+  "all-variants": Flags.boolean({
+    description: "Every variant of the product",
+    exclusive: ["variant"],
+  }),
+};
+
+export type NamedVariant = { name: string; variant: FlatRecord };
+
 /** For what the API keeps by variant, such as stock and prices. */
 export abstract class VariantCommand extends ResourceCommand {
   protected async variant(
@@ -28,24 +44,68 @@ export abstract class VariantCommand extends ResourceCommand {
     wanted: string | undefined,
     variant: string | undefined,
   ): Promise<{ name: string; product: FlatRecord; variant: FlatRecord }> {
+    const product = await this.productOf(ui, api, wanted);
+    const variants = recordsIn(product, "variants");
+    const chosen = await this.variantOf(ui, product, variants, variant);
+
+    return { product, ...named(product, variants, chosen) };
+  }
+
+  /** The variants to change: those named, every one, or those a person picks. */
+  protected async variants(
+    ui: Ui,
+    api: RecordsApi,
+    wanted: string | undefined,
+    flags: { variant?: string[] | undefined; "all-variants"?: boolean },
+  ): Promise<{ product: FlatRecord; chosen: NamedVariant[] }> {
+    const product = await this.productOf(ui, api, wanted);
+    const variants = recordsIn(product, "variants");
+    let chosen: readonly FlatRecord[];
+
+    if (flags["all-variants"] === true && variants.length > 0) {
+      chosen = variants;
+    } else if (flags.variant !== undefined) {
+      const given: FlatRecord[] = [];
+
+      for (const one of flags.variant) {
+        given.push(await this.variantOf(ui, product, variants, one));
+      }
+
+      chosen = variants.filter((variant) => given.includes(variant));
+    } else if (variants.length > 1 && this.isInteractive) {
+      const ids = await ui.multiselect({
+        label: "Variants",
+        options: variants.map(({ id, name }) => ({
+          value: id,
+          label: textOf(name),
+        })),
+        required: true,
+      });
+
+      chosen = variants.filter(({ id }) => ids.includes(id));
+    } else {
+      chosen = [await this.variantOf(ui, product, variants, undefined)];
+    }
+
+    return {
+      product,
+      chosen: chosen.map((variant) => named(product, variants, variant)),
+    };
+  }
+
+  private async productOf(
+    ui: Ui,
+    api: RecordsApi,
+    wanted: string | undefined,
+  ): Promise<FlatRecord> {
     const id =
       wanted === undefined
         ? (await this.pick(ui, api, products, products.path)).id
         : await this.idOf(ui, api, products, products.path, wanted);
-    const product = await ui.spin("Fetching product...", () =>
+
+    return ui.spin("Fetching product...", () =>
       api.get(pathOf(products.path, id), { include: "variants" }),
     );
-    const variants = recordsIn(product, "variants");
-    const chosen = await this.variantOf(ui, product, variants, variant);
-
-    return {
-      name:
-        variants.length > 1
-          ? `${textOf(product.name)}, ${textOf(chosen.name)}`
-          : textOf(product.name),
-      product,
-      variant: chosen,
-    };
   }
 
   private async variantOf(
@@ -96,6 +156,19 @@ export abstract class VariantCommand extends ResourceCommand {
     return variants.find((variant) => variant.id === id) as FlatRecord;
   }
 }
+
+/** A variant as people know it, which is by its product when it is the only one. */
+const named = (
+  product: FlatRecord,
+  variants: readonly FlatRecord[],
+  variant: FlatRecord,
+): NamedVariant => ({
+  name:
+    variants.length > 1
+      ? `${textOf(product.name)}, ${textOf(variant.name)}`
+      : textOf(product.name),
+  variant,
+});
 
 export function onlyOne<T extends { id: string }>(
   matches: readonly T[],
