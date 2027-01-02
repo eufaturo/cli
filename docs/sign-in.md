@@ -1,6 +1,6 @@
 # Browser sign-in: the contract with the app
 
-The app's side lives in `api/Cli`, `app/Support/CliSignIn` and `app/Http/Controllers/CliSignIn` in `app.eufaturo.pt`. Change both sides together.
+The app's side lives in `api/Cli` and `app/Http/Controllers/CliSignIn` in `app.eufaturo.pt`, and in `src/CliSignIn` in the framework. Change both sides together.
 
 It follows the OAuth device flow (RFC 8628), as `gh auth login` does, but hands out one of our API keys. The three endpoints live on the API domain, outside `/v1`, so they stay out of the public spec. They take and return plain JSON.
 
@@ -14,7 +14,7 @@ A key's environment comes from its company (a sandbox is a company of its own), 
 
 ## `POST /cli/device-codes`
 
-No authentication, throttled per IP. The body has `client_name`, the computer's name, which goes into the key's name. It comes from an unknown caller, so the app refuses control characters and anything over 100 characters.
+No authentication, throttled per IP. The body has `client_name`, the computer's name, which goes into the key's name. It comes from an unknown caller, so the app cleans it instead of refusing it: invisible characters are removed, anything but letters, digits, dots, dashes and underscores becomes a dash, and it is cut at 60 characters. With nothing left, it is `computer`.
 
 Answers `201`:
 
@@ -37,7 +37,7 @@ Until there is a key, it answers `400` with `{"error": "..."}`:
 
 - `authorization_pending`: not approved yet.
 - `slow_down`: asked too often. The CLI adds 5 seconds to its interval.
-- `access_denied`: the person refused, or lost the access they approved with.
+- `access_denied`: the person refused, lost the access they approved with, or got a new password or was signed out everywhere before the key was collected.
 - `expired_token`: the code is unknown, expired or already used.
 
 Once approved, it answers `200`, one time only:
@@ -53,6 +53,12 @@ Once approved, it answers `200`, one time only:
 
 `expires_at` is `null` for a key that never expires. `environment` is `live` or `test`. A sandbox's name follows its company's: `Padaria Central (Training)`.
 
+The app marks the key as a `cli` one, which the key itself doesn't show, and emails the person each time one is collected.
+
+## When a key stops working
+
+Besides expiring or being deleted in the app, a person's CLI keys are deleted in all their companies when they get a new password or are signed out everywhere. Keys created in Settings stay. The API then answers `401`, and the CLI says to run `eufaturo auth` again.
+
 ## `DELETE /cli/api-key`
 
 Authenticated with the key itself, which it deletes, even when the plan no longer includes API access. Answers `204`. `eufaturo auth:logout` calls it; if it fails, the CLI still forgets the key and tells the person to delete it in the app. `eufaturo auth` also calls it with the key a new sign-in to the same company replaces, once the new one is stored.
@@ -60,7 +66,7 @@ Authenticated with the key itself, which it deletes, even when the plan no longe
 ## The approval page
 
 - Needs a signed-in person, and shows the code to compare with the terminal. Opening the link must never approve anything by itself.
-- Says which computer is asking, and that approving gives it access to the company's data.
+- Says which computer is asking, when the sign-in was started and from which address, and that approving gives it access to the company's data.
 - Offers only companies where the person has `CompanyManageApiKeys` and the plan includes API access.
 - Offers the company's sandboxes too, and only those to someone kept to the sandboxes.
 - Lists what the person can grant, all ticked, and they can untick any.
