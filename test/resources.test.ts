@@ -105,7 +105,9 @@ test("every action has an address in the API", () => {
       // Stock is kept under each product, not under its movements.
       topic === "stock" ||
       // And prices and deposits under each variant.
-      ["product:price", "product:deposit"].includes(id) ||
+      ["product:price", "product:deposit", "product:remove-price"].includes(
+        id,
+      ) ||
       ["list", "get", "create", "update", "delete"].includes(verb)
     ) {
       continue;

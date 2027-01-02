@@ -1,42 +1,30 @@
 import { cli } from "@laravel/baton/oclif";
 import { Flags } from "@oclif/core";
-import { EufaturoError } from "../../core/errors.js";
 import { cents } from "../../core/input.js";
-import {
-  type FlatRecord,
-  inCents,
-  recordsIn,
-  textOf,
-} from "../../core/records.js";
-import { pathOf } from "../../core/resource-command.js";
+import { currentPrices, replacePrices } from "../../core/prices.js";
+import { recordsIn, textOf } from "../../core/records.js";
 import {
   productArg,
   VariantCommand,
-  variantFlags,
+  variantsFlags,
 } from "../../core/variant-command.js";
-import { products } from "../../resources/products.js";
 import { priceGroups } from "../../resources/settings.js";
-
-type Price = {
-  price_group_id: string;
-  price: number;
-  compare_price: number | null;
-};
 
 export default class ProductPrice extends VariantCommand {
   static override description =
-    "Set a product's price, or one of its variants', in a price group";
+    "Set a product's price in a price group, in one or more of its variants";
 
   static override examples = cli(
     "product:price",
     'product:price "My Product" --price=12.50',
     'product:price "My Product" --variant="Large" --price-group-id="Wholesale" --price=9.00',
+    'product:price "My Product" --all-variants --price=12.50',
   );
 
   static override args = productArg;
 
   static override flags = {
-    ...variantFlags,
+    ...variantsFlags,
     price: Flags.string({
       description:
         "The price, with its cents, such as 12.50. It includes VAT when the product's prices do",
@@ -58,13 +46,16 @@ export default class ProductPrice extends VariantCommand {
     const comparePrice =
       compare === undefined || compare === "" ? null : cents(compare);
     const api = this.records(ui, flags.company);
-    const { name, product, variant } = await this.variant(
+    const { product, chosen } = await this.variants(
       ui,
       api,
       args.product,
-      flags.variant,
+      flags,
     );
-    const current = currentPrices(name, variant);
+    const current = chosen.map((one) => ({
+      ...one,
+      prices: currentPrices(one),
+    }));
     const group = await this.chosenOrDefault(
       ui,
       api,
@@ -74,52 +65,44 @@ export default class ProductPrice extends VariantCommand {
     );
     const vat = `${product.prices_include_vat === true ? "with" : "without"} VAT`;
     const price = given ?? (await this.amount(ui, "price", `Price, ${vat}`));
-    const before = current.find(
-      ({ price_group_id }) => price_group_id === group,
-    );
 
     const updated = await ui.spin("Setting price...", () =>
-      api.update(`${pathOf(products.path, variant.id)}/prices`, {
-        // The list replaces the prices it has, so those in other groups go along.
-        prices: [
-          ...current.filter((other) => other !== before),
-          {
-            price_group_id: group,
-            price,
-            compare_price:
-              compare === undefined
-                ? (before?.compare_price ?? null)
-                : comparePrice,
-          },
-        ],
-      }),
+      replacePrices(
+        api,
+        current.map(({ name, variant, prices }) => {
+          const before = prices.find(
+            ({ price_group_id }) => price_group_id === group,
+          );
+
+          return {
+            name,
+            variant,
+            prices: [
+              ...prices.filter((other) => other !== before),
+              {
+                price_group_id: group,
+                price,
+                compare_price:
+                  compare === undefined
+                    ? (before?.compare_price ?? null)
+                    : comparePrice,
+              },
+            ],
+          };
+        }),
+      ),
     );
 
-    this.respond(updated);
+    this.respond(updated.length === 1 ? updated[0] : updated);
 
-    const set = recordsIn(updated, "prices").find(
-      ({ price_group_id }) => price_group_id === group,
-    );
+    for (const [index, record] of updated.entries()) {
+      const set = recordsIn(record, "prices").find(
+        ({ price_group_id }) => price_group_id === group,
+      );
 
-    ui.success(
-      `Price of \`${name}\` in \`${textOf(set?.price_group)}\` set to ${textOf(set?.price)}, ${vat}.`,
-    );
+      ui.success(
+        `Price of \`${chosen[index]?.name}\` in \`${textOf(set?.price_group)}\` set to ${textOf(set?.price)}, ${vat}.`,
+      );
+    }
   }
-}
-
-function currentPrices(name: string, variant: FlatRecord): Price[] {
-  // Without knowing them, setting one price would erase the others.
-  if (!Array.isArray(variant.prices)) {
-    throw new EufaturoError(
-      `Could not read the prices \`${name}\` has now, which have to be sent along.`,
-      { code: "unreadable_response" },
-    );
-  }
-
-  return recordsIn(variant, "prices").map((price) => ({
-    price_group_id: String(price.price_group_id),
-    price: inCents(price.price),
-    compare_price:
-      price.compare_price == null ? null : inCents(price.compare_price),
-  }));
 }
