@@ -13,6 +13,8 @@ import {
 export default class SelfUpdate extends BaseCommand {
   static override description = "Update the Eufaturo CLI to its latest version";
 
+  static override aliases = ["su"];
+
   static override examples = cli("self-update", "self-update --json");
 
   static override flags = {};

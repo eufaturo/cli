@@ -1,4 +1,4 @@
-import { BaseHelp, Completions, commandNotFound } from "@laravel/baton/oclif";
+import { Completions } from "@laravel/baton/oclif";
 import type { Command } from "@oclif/core";
 import AuthLogout from "./commands/auth/logout.js";
 import AuthStatus from "./commands/auth/status.js";
@@ -41,6 +41,7 @@ import StockList from "./commands/stock/list.js";
 import { StockAdd, StockRemove } from "./commands/stock/move.js";
 import StockTransfer from "./commands/stock/transfer.js";
 import type { Resource } from "./core/resource.js";
+import { Help, shortNames } from "./core/short-names.js";
 import { customerAddresses, customers } from "./resources/customers.js";
 import {
   documents,
@@ -269,6 +270,6 @@ export const COMMANDS: Commands = {
   ...readable(units),
 };
 
-export const HELP = BaseHelp;
+export const HELP = Help;
 
-export const COMMAND_NOT_FOUND = commandNotFound;
+export const COMMAND_NOT_FOUND = shortNames;
