@@ -2052,6 +2052,7 @@ export interface components {
                 tax_total: components["schemas"]["Money"];
                 total_without_tax: components["schemas"]["Money"];
                 retention_total: components["schemas"]["Money"];
+                container_deposit_total: components["schemas"]["Money"];
                 total: components["schemas"]["Money"];
                 total_due: components["schemas"]["Money"];
                 total_paid: components["schemas"]["Money"];
@@ -2220,6 +2221,8 @@ export interface components {
                 position: number;
                 is_shipping: boolean;
                 is_advance: boolean;
+                is_container_deposit: boolean;
+                deposit_container_count: number;
                 advance_id: string | null;
                 product_id: string | null;
                 variant_id: string | null;
@@ -2903,6 +2906,7 @@ export interface components {
                 /** @enum {string} */
                 purchasable_mode: "always" | "in_stock" | "backorder";
                 low_stock_threshold: number | null;
+                deposit_container_count: number;
                 photo_url: string | null;
                 is_default: boolean;
                 is_active: boolean;
@@ -3567,7 +3571,7 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody: {
+        requestBody?: {
             content: {
                 "application/json": {
                     /**
@@ -3751,7 +3755,7 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody: {
+        requestBody?: {
             content: {
                 "application/json": {
                     /**
@@ -4010,7 +4014,7 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody: {
+        requestBody?: {
             content: {
                 "application/json": {
                     /** @description The id of the price group the customer buys at. */
@@ -4313,7 +4317,7 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody: {
+        requestBody?: {
             content: {
                 "application/json": {
                     /**
@@ -4647,7 +4651,7 @@ export interface operations {
                     date: string;
                     /**
                      * Format: date
-                     * @description When payment is due, as dd/mm/yyyy, on or after the document date. Left out, it is the document date plus the payment condition's days, or the document date when there is no payment condition.
+                     * @description When payment is due, as dd/mm/yyyy, on or after the document date. Left out, it is the document date plus the payment condition's days. On a new invoice without a payment condition either, it follows the customer's payment_days. Otherwise it is the document date.
                      * @example 14/04/2026
                      */
                     due_date?: string | null;
@@ -4675,7 +4679,7 @@ export interface operations {
                     contract_reference?: string | null;
                     /** @description Notes printed on the document. */
                     observations?: string | null;
-                    /** @description The id of an active payment condition of the company. It sets the due date when due_date is left out. */
+                    /** @description The id of an active payment condition of the company. It sets the due date when due_date is left out. A new invoice without either gets the active one with as many days as the customer's payment_days, if there is one. */
                     payment_condition_id?: string | null;
                     payment_methods?: {
                         payment_method_id: string;
@@ -4765,7 +4769,7 @@ export interface operations {
                             country?: string | null;
                         } | null;
                     };
-                    /** @description The document's lines, in the order they are printed. */
+                    /** @description The document's lines, in the order they are printed. The Volta deposit on drink containers is added on its own, so leave out the line with `is_container_deposit` when sending back lines read from a document. */
                     lines: {
                         /**
                          * @description product for a line that sells a product, note for a line of text with no amounts.
@@ -4810,6 +4814,11 @@ export interface operations {
                          * @example Isento artigo 9.º do CIVA
                          */
                         exemption_reason?: string | null;
+                        /**
+                         * @description How many drink containers with a deposit (Volta) each unit has on the original, for a recovered document only. Left out, an invoice uses the product's number and a credit or debit note has none. On any other document the deposit is always worked out from the products.
+                         * @example 6
+                         */
+                        deposit_container_count?: number | null;
                     }[];
                     /** @description Invoices and invoice-receipts only: the advances the customer already paid that this document deducts. Each one becomes a line that takes its amount, and its VAT, off the total. Left out of an update, the document keeps the ones it has; an empty list removes them. */
                     advances?: {
@@ -4942,7 +4951,7 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody: {
+        requestBody?: {
             content: {
                 "application/json": {
                     /** @description The id of the active sequence the document is numbered in: a recovery sequence for a recovered document, a normal one otherwise. */
@@ -4989,7 +4998,7 @@ export interface operations {
                     date?: string;
                     /**
                      * Format: date
-                     * @description When payment is due, as dd/mm/yyyy, on or after the document date. Left out, it is the document date plus the payment condition's days, or the document date when there is no payment condition.
+                     * @description When payment is due, as dd/mm/yyyy, on or after the document date. Left out, it is the document date plus the payment condition's days. On a new invoice without a payment condition either, it follows the customer's payment_days. Otherwise it is the document date.
                      * @example 14/04/2026
                      */
                     due_date?: string | null;
@@ -5017,7 +5026,7 @@ export interface operations {
                     contract_reference?: string | null;
                     /** @description Notes printed on the document. */
                     observations?: string | null;
-                    /** @description The id of an active payment condition of the company. It sets the due date when due_date is left out. */
+                    /** @description The id of an active payment condition of the company. It sets the due date when due_date is left out. A new invoice without either gets the active one with as many days as the customer's payment_days, if there is one. */
                     payment_condition_id?: string | null;
                     payment_methods?: {
                         payment_method_id: string;
@@ -5107,7 +5116,7 @@ export interface operations {
                             country?: string | null;
                         } | null;
                     };
-                    /** @description The document's lines, in the order they are printed. */
+                    /** @description The document's lines, in the order they are printed. The Volta deposit on drink containers is added on its own, so leave out the line with `is_container_deposit` when sending back lines read from a document. */
                     lines?: {
                         /**
                          * @description product for a line that sells a product, note for a line of text with no amounts.
@@ -5152,6 +5161,11 @@ export interface operations {
                          * @example Isento artigo 9.º do CIVA
                          */
                         exemption_reason?: string | null;
+                        /**
+                         * @description How many drink containers with a deposit (Volta) each unit has on the original, for a recovered document only. Left out, an invoice uses the product's number and a credit or debit note has none. On any other document the deposit is always worked out from the products.
+                         * @example 6
+                         */
+                        deposit_container_count?: number | null;
                     }[];
                     /** @description Invoices and invoice-receipts only: the advances the customer already paid that this document deducts. Each one becomes a line that takes its amount, and its VAT, off the total. Left out of an update, the document keeps the ones it has; an empty list removes them. */
                     advances?: {
@@ -5262,7 +5276,7 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody: {
+        requestBody?: {
             content: {
                 "application/json": {
                     /** @description Finalizes even though the server's clock reads earlier than the last document the company issued. */
@@ -5820,7 +5834,7 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody: {
+        requestBody?: {
             content: {
                 "application/json": {
                     /**
@@ -5929,7 +5943,7 @@ export interface operations {
                      */
                     type: "cash" | "card" | "cheque" | "bank_transfer" | "multibanco" | "mb_way" | "gift_card" | "social_voucher" | "other";
                     /**
-                     * @description The payment method's name.
+                     * @description The payment method's name, in the language of the Language header, or the company's document language without one.
                      * @example My Payment Method Name
                      */
                     name: string;
@@ -6029,16 +6043,16 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody: {
+        requestBody?: {
             content: {
                 "application/json": {
                     /**
-                     * @description The payment method's name.
+                     * @description The payment method's name, in the language of the Language header, or the company's document language without one. The other language stays as it is.
                      * @example My Payment Method Name
                      */
                     name?: string;
                     /**
-                     * @description Whether the payment method can be chosen on new documents and payments.
+                     * @description Whether the payment method can be chosen on new documents and payments. Customers cannot pay online with a disabled method; payments already started can still be completed.
                      * @example true
                      */
                     is_active?: boolean;
@@ -6227,7 +6241,7 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody: {
+        requestBody?: {
             content: {
                 "application/json": {
                     /**
@@ -6599,7 +6613,7 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody: {
+        requestBody?: {
             content: {
                 "application/json": {
                     /**
@@ -6941,6 +6955,11 @@ export interface operations {
                      */
                     purchasable_mode?: "always" | "in_stock" | "backorder" | null;
                     /**
+                     * @description How many drink containers with a deposit (Volta) each unit has: 1 for a bottle, 6 for a pack of six. Documents then charge the deposit on them, in a line of its own. Only goods have any.
+                     * @example 6
+                     */
+                    deposit_container_count?: number | null;
+                    /**
                      * @description The stock below which the company is warned, with up to three decimal places. Null uses the company's.
                      * @example 5
                      */
@@ -7052,7 +7071,7 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody: {
+        requestBody?: {
             content: {
                 "application/json": {
                     /** @description The variant's value of each of the product's options. */
@@ -7131,6 +7150,11 @@ export interface operations {
                      * @enum {string|null}
                      */
                     purchasable_mode?: "always" | "in_stock" | "backorder" | null;
+                    /**
+                     * @description How many drink containers with a deposit (Volta) each unit has: 1 for a bottle, 6 for a pack of six. Documents then charge the deposit on them, in a line of its own. Only goods have any.
+                     * @example 6
+                     */
+                    deposit_container_count?: number | null;
                     /**
                      * @description The stock below which the company is warned, with up to three decimal places. Null uses the company's.
                      * @example 5
@@ -7824,7 +7848,7 @@ export interface operations {
                     contract_reference?: string | null;
                     /** @description Notes printed on the document. */
                     observations?: string | null;
-                    /** @description The id of an active payment condition of the company. It sets the due date when due_date is left out. */
+                    /** @description The id of an active payment condition of the company. It sets the due date when due_date is left out. A new invoice without either gets the active one with as many days as the customer's payment_days, if there is one. */
                     payment_condition_id?: string | null;
                     payment_methods?: {
                         payment_method_id: string;
@@ -7914,7 +7938,7 @@ export interface operations {
                             country?: string | null;
                         } | null;
                     };
-                    /** @description The document's lines, in the order they are printed. */
+                    /** @description The document's lines, in the order they are printed. The Volta deposit on drink containers is added on its own, so leave out the line with `is_container_deposit` when sending back lines read from a document. */
                     lines: {
                         /**
                          * @description product for a line that sells a product, note for a line of text with no amounts.
@@ -7959,6 +7983,11 @@ export interface operations {
                          * @example Isento artigo 9.º do CIVA
                          */
                         exemption_reason?: string | null;
+                        /**
+                         * @description How many drink containers with a deposit (Volta) each unit has on the original, for a recovered document only. Left out, an invoice uses the product's number and a credit or debit note has none. On any other document the deposit is always worked out from the products.
+                         * @example 6
+                         */
+                        deposit_container_count?: number | null;
                     }[];
                     /** @description The shipping method and price charged on the document. Send null or an empty shipping_method_id to remove it; leave it out to keep what the document has. */
                     shipping?: {
@@ -8098,7 +8127,7 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody: {
+        requestBody?: {
             content: {
                 "application/json": {
                     /** @description The id of the active sequence the document is numbered in: a recovery sequence for a recovered document, a normal one otherwise. */
@@ -8155,7 +8184,7 @@ export interface operations {
                     contract_reference?: string | null;
                     /** @description Notes printed on the document. */
                     observations?: string | null;
-                    /** @description The id of an active payment condition of the company. It sets the due date when due_date is left out. */
+                    /** @description The id of an active payment condition of the company. It sets the due date when due_date is left out. A new invoice without either gets the active one with as many days as the customer's payment_days, if there is one. */
                     payment_condition_id?: string | null;
                     payment_methods?: {
                         payment_method_id: string;
@@ -8245,7 +8274,7 @@ export interface operations {
                             country?: string | null;
                         } | null;
                     };
-                    /** @description The document's lines, in the order they are printed. */
+                    /** @description The document's lines, in the order they are printed. The Volta deposit on drink containers is added on its own, so leave out the line with `is_container_deposit` when sending back lines read from a document. */
                     lines?: {
                         /**
                          * @description product for a line that sells a product, note for a line of text with no amounts.
@@ -8290,6 +8319,11 @@ export interface operations {
                          * @example Isento artigo 9.º do CIVA
                          */
                         exemption_reason?: string | null;
+                        /**
+                         * @description How many drink containers with a deposit (Volta) each unit has on the original, for a recovered document only. Left out, an invoice uses the product's number and a credit or debit note has none. On any other document the deposit is always worked out from the products.
+                         * @example 6
+                         */
+                        deposit_container_count?: number | null;
                     }[];
                     /** @description The shipping method and price charged on the document. Send null or an empty shipping_method_id to remove it; leave it out to keep what the document has. */
                     shipping?: {
@@ -8400,7 +8434,7 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody: {
+        requestBody?: {
             content: {
                 "application/json": {
                     /** @enum {string|null} */
@@ -8434,7 +8468,7 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody: {
+        requestBody?: {
             content: {
                 "application/json": {
                     /** @enum {string|null} */
@@ -8468,7 +8502,7 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody: {
+        requestBody?: {
             content: {
                 "application/json": {
                     /** @enum {string|null} */
@@ -8635,7 +8669,7 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody: {
+        requestBody?: {
             content: {
                 "application/json": {
                     /**
@@ -8886,7 +8920,7 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody: {
+        requestBody?: {
             content: {
                 "application/json": {
                     /**
@@ -9200,7 +9234,7 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody: {
+        requestBody?: {
             content: {
                 "application/json": {
                     /**
@@ -9508,7 +9542,7 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody: {
+        requestBody?: {
             content: {
                 "application/json": {
                     /**
@@ -9727,7 +9761,7 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody: {
+        requestBody?: {
             content: {
                 "application/json": {
                     /**
