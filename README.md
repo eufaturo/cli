@@ -30,6 +30,8 @@ eufaturo customer:list
 
 To see every command, run `eufaturo --help`. For the options of one command, run `eufaturo <command> --help`.
 
+In a terminal, you can shorten a command as long as only one matches: `eufaturo d:fin` runs `document:finalize`. Scripts need the full name.
+
 ## Documentation
 
 You'll find the full guide at [docs.eufaturo.pt](https://docs.eufaturo.pt/en/developers/cli), including every command and how to use the CLI in scripts, in CI and with coding agents.
