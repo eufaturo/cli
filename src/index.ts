@@ -14,6 +14,7 @@ import DocumentFinalize from "./commands/document/finalize.js";
 import { noteCommand } from "./commands/document/note.js";
 import DocumentPay from "./commands/document/pay.js";
 import DocumentRelated from "./commands/document/related.js";
+import ProductDeposit from "./commands/product/deposit.js";
 import ProductPrice from "./commands/product/price.js";
 import ProductOptionCreate from "./commands/product-option/create.js";
 import ProductOptionDelete from "./commands/product-option/delete.js";
@@ -108,6 +109,7 @@ export const COMMANDS: Commands = {
   "product:create": createCommand(products),
   "product:update": updateCommand(products),
   "product:price": ProductPrice,
+  "product:deposit": ProductDeposit,
   "product:activate": actionCommand(products, {
     verb: "activate",
     done: "activated",

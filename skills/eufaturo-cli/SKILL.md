@@ -61,6 +61,10 @@ eufaturo product:price "Mug" --price-group-id="Wholesale" --price=9.00
 
 A price goes in the default price group unless you name another. `prices_include_vat` in `eufaturo product:get "Mug"` says whether the product's prices include VAT: check it before setting one. `eufaturo product:update "Mug" --prices-include-vat=true --force` changes that and leaves the numbers as they are, so set the prices again if they should change too.
 
+## Drinks with a deposit (Volta)
+
+`eufaturo product:deposit "Water 0.5 l" --containers=1` sets how many containers with a deposit each unit has: 6 for a pack of six, 0 for none. Documents then charge the deposit in a line of its own, so never add that line yourself.
+
 ## Sizes, colours and other variants
 
 A new product has one variant. To sell it in more, add an option, which needs the value that first variant has, then create the others:

@@ -72,6 +72,12 @@ export const products: Resource = {
             label: "Price",
             value: recordsIn(product, "variants").map(pricesOf).join(""),
           },
+          {
+            label: "Deposit containers",
+            value: textOf(
+              recordsIn(product, "variants")[0]?.deposit_container_count,
+            ),
+          },
         ]),
     { label: "Prices include VAT", value: textOf(product.prices_include_vat) },
     {

@@ -323,6 +323,82 @@ test("lists a product's options, or the shared ones", async (t) => {
   assert.match(JSON.stringify(shared.json), /opt_colour/);
 });
 
+test("sets the deposit on a product, or on one of its variants", async (t) => {
+  const water = (containers: number, ...names: string[]) => {
+    const variants = names.map((name, index) => ({
+      type: "product_variants",
+      id: `var_${index}`,
+      attributes: { name, deposit_container_count: containers },
+    }));
+
+    return {
+      body: {
+        data: {
+          type: "products",
+          id: PRODUCT,
+          attributes: { name: "Water" },
+          relationships: {
+            variants: { data: variants.map(({ type, id }) => ({ type, id })) },
+          },
+        },
+        included: variants,
+      },
+    };
+  };
+  const saved = (containers: number) => ({
+    body: {
+      data: {
+        type: "product_variants",
+        id: "var_0",
+        attributes: { name: "Water", deposit_container_count: containers },
+      },
+    },
+  });
+  const api = await fakeApi(t, {
+    [`GET ${PATH}`]: [
+      water(0, "Water"),
+      water(1, "Water"),
+      water(0, "Bottle", "Pack"),
+    ],
+    [`PATCH ${PATH}/variants/var_0`]: [saved(1), saved(0)],
+    [`PATCH ${PATH}/variants/var_1`]: saved(6),
+  });
+  signIn();
+
+  const deposit = command("product:deposit");
+  const asked = await renderCommand(deposit, [PRODUCT], {
+    answers: { "Drink containers in each unit": "1" },
+  });
+
+  assert.match(
+    asked.output,
+    /Deposit of `Water` set to 1 container in each unit\./,
+  );
+  assert.deepEqual(api.received.at(-1)?.body, { deposit_container_count: 1 });
+
+  const none = await renderCommand(deposit, [PRODUCT, "--containers=0"]);
+
+  assert.match(none.output, /Deposit of `Water` removed\./);
+  assert.deepEqual(api.received.at(-1)?.body, { deposit_container_count: 0 });
+
+  const pack = await runCommand(deposit, [
+    PRODUCT,
+    "--variant=pack",
+    "--containers=6",
+  ]);
+
+  assert.equal(pack.exitCode, 0, pack.stderr);
+  assert.equal(api.received.at(-1)?.route, `PATCH ${PATH}/variants/var_1`);
+
+  const wrong = await runCommand(deposit, [
+    PRODUCT,
+    "--variant=pack",
+    "--containers=half",
+  ]);
+
+  assert.equal(wrong.error?.code, "invalid_input");
+});
+
 test("the option commands match the API", () => {
   const options = "/v1/products/{}/options";
 
