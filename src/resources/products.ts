@@ -1,3 +1,4 @@
+import { valuesOf } from "../core/options.js";
 import {
   type FlatRecord,
   recordIn,
@@ -9,7 +10,7 @@ import type { Resource } from "../core/resource.js";
 import { priceGroups, taxes, timestamps, units } from "./settings.js";
 
 /** `Retail €12.50, Wholesale €9.00`. */
-const pricesOf = (variant: FlatRecord): string =>
+export const pricesOf = (variant: FlatRecord): string =>
   recordsIn(variant, "prices")
     .map(({ price_group, price }) => `${textOf(price_group)} ${textOf(price)}`)
     .join(", ");
@@ -29,6 +30,12 @@ const variantsOf = (product: FlatRecord): string => {
         })
         .join("\n");
 };
+
+/** `Size: S, M, L`. */
+const optionText = (option: FlatRecord): string =>
+  `${textOf(option.name)}: ${valuesOf(option)
+    .map(({ value }) => value)
+    .join(", ")}`;
 
 const names = (records: ReturnType<typeof recordsIn>) =>
   records.map(textOf).join(", ");
@@ -67,13 +74,17 @@ export const products: Resource = {
           },
         ]),
     { label: "Prices include VAT", value: textOf(product.prices_include_vat) },
+    {
+      label: "Options",
+      value: recordsIn(product, "options").map(optionText).join("\n"),
+    },
     { label: "Variants", value: variantsOf(product) },
     { label: "Brands", value: names(recordsIn(product, "brands")) },
     { label: "Categories", value: names(recordsIn(product, "categories")) },
     { label: "Suppliers", value: names(recordsIn(product, "suppliers")) },
     ...timestamps(product),
   ],
-  include: ["unit", "variants", "brands", "categories", "suppliers"],
+  include: ["unit", "options", "variants", "brands", "categories", "suppliers"],
   fields: [
     {
       key: "name",

@@ -1,7 +1,7 @@
 ---
 
 name: eufaturo-cli
-description: Issues and manages Portuguese invoicing documents on Eufaturo with the `eufaturo` CLI. Use when the user wants to create, issue, pay, correct, cancel or download an invoice, receipt, quote, credit note or transport guide, to register an advance a customer paid, or to manage customers, products, prices, recurring invoices, sequences, taxes, payment methods, shipping methods or stock on Eufaturo.
+description: Issues and manages Portuguese invoicing documents on Eufaturo with the `eufaturo` CLI. Use when the user wants to create, issue, pay, correct, cancel or download an invoice, receipt, quote, credit note or transport guide, to register an advance a customer paid, or to manage customers, products and their variants, prices, recurring invoices, sequences, taxes, payment methods, shipping methods or stock on Eufaturo.
 ---
 
 # Eufaturo CLI
@@ -60,6 +60,19 @@ eufaturo product:price "Mug" --price-group-id="Wholesale" --price=9.00
 ```
 
 A price goes in the default price group unless you name another. `prices_include_vat` in `eufaturo product:get "Mug"` says whether the product's prices include VAT: check it before setting one. `eufaturo product:update "Mug" --prices-include-vat=true --force` changes that and leaves the numbers as they are, so set the prices again if they should change too.
+
+## Sizes, colours and other variants
+
+A new product has one variant. To sell it in more, add an option, which needs the value that first variant has, then create the others:
+
+```sh
+eufaturo product-option:create "T-shirt" --name=Size --value=M
+eufaturo product-variant:create "T-shirt" --option=Size=L --sku=TS-L --price=15.00
+eufaturo product-variant:update "T-shirt" TS-L --barcode=5601234567890 --force
+eufaturo product-variant:list "T-shirt"
+```
+
+A variant needs a value for every option of its product, one `--option` each. An update keeps the ones not given. `eufaturo product-option:list` shows the options any product can share: use one with `--option-id` instead of `--name`. `eufaturo product-variant:delete` only archives a variant that was used, and its answer says which.
 
 ## Advances
 

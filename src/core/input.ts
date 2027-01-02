@@ -91,7 +91,7 @@ export function cents(raw: string): number {
 
 export function decimal(raw: string): number {
   if (!/^\d+([.,]\d{1,3})?$/.test(raw)) {
-    throw invalid(`\`${raw}\` is not a quantity, such as \`2\` or \`1.5\`.`);
+    throw invalid(`\`${raw}\` is not a number, such as \`2\` or \`1.5\`.`);
   }
 
   return Number(raw.replace(",", "."));

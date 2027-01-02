@@ -8,6 +8,13 @@ import { companyFlag } from "../../core/command.js";
 import { EufaturoError } from "../../core/errors.js";
 import { askFor, currentValue, flagsFor, valueFor } from "../../core/fields.js";
 import { cents, dataFlag, readData } from "../../core/input.js";
+import {
+  askForOptions,
+  mergeOptions,
+  optionsOf,
+  readOptions,
+  writeOptions,
+} from "../../core/options.js";
 import type { FlatRecord } from "../../core/records.js";
 import {
   type Field,
@@ -52,6 +59,15 @@ const recordArgs = (resource: Resource, by?: string): ArgMap => ({
   ...arg(resource, by),
 });
 
+/** The flags as a form takes them: one text each, with a repeatable flag's on lines of their own. */
+const typed = (flags: Record<string, unknown>): Given =>
+  Object.fromEntries(
+    Object.entries(flags).map(([name, value]) => [
+      name,
+      Array.isArray(value) ? value.join("\n") : value,
+    ]),
+  ) as Given;
+
 /** The parent and the record as they were typed. */
 const named = (
   resource: Resource,
@@ -79,7 +95,9 @@ const filterFlags = (filters: readonly ListFilter[]): FlagMap =>
 const example = (resource: Resource, verb: string, rest = ""): string =>
   [
     `${resource.topic}:${verb}`,
-    ...(resource.parent === undefined ? [] : ['"My Customer"']),
+    ...(resource.parent === undefined
+      ? []
+      : [`"My ${titleCase(resource.parent.noun)}"`]),
     rest,
   ]
     .filter((part) => part !== "")
@@ -204,7 +222,23 @@ abstract class WriteCommand extends ResourceCommand {
     api: RecordsApi,
     field: Field,
     current: string | undefined,
+    path: string,
   ): Promise<string> {
+    if (field.kind === "options") {
+      // The options are on the product the variant is under.
+      const product = await ui.spin("Fetching product...", () =>
+        api.get(path.slice(0, path.lastIndexOf("/")), { include: "options" }),
+      );
+
+      return writeOptions(
+        await askForOptions(
+          ui,
+          product,
+          current === undefined || current === "" ? [] : readOptions(current),
+        ),
+      );
+    }
+
     if (field.kind !== "reference") {
       return askFor(ui, field, current);
     }
@@ -314,7 +348,7 @@ export function createCommand(resource: Resource) {
     async run(): Promise<void> {
       const { args, flags } = await this.parse(Create);
       const ui = this.open(`Create ${titleCase(resource.noun)}`, flags);
-      const given = flags as unknown as Given;
+      const given = typed(flags);
       const data = requestFrom(resource, given.data);
       const api = this.records(ui, flags.company);
       const { path } = await this.pathFor(
@@ -335,7 +369,7 @@ export function createCommand(resource: Resource) {
             field.required === true
               ? await form.field<string>(field.key, {
                   flag,
-                  prompt: (current) => this.ask(ui, api, field, current),
+                  prompt: (current) => this.ask(ui, api, field, current, path),
                   fallback: () => this.fallbackFor(api, field),
                 })
               : form.declare(field.key, { flag });
@@ -386,7 +420,7 @@ export function updateCommand(resource: Resource) {
     async run(): Promise<void> {
       const { args, flags } = await this.parse(Update);
       const ui = this.open(`Update ${titleCase(resource.noun)}`, flags);
-      const given = flags as unknown as Given;
+      const given = typed(flags);
       const data = requestFrom(resource, given.data);
       const api = this.records(ui, flags.company);
       const wanted = named(resource, args);
@@ -420,10 +454,22 @@ export function updateCommand(resource: Resource) {
           const raw = await form.field<string>(field.key, {
             flag: field.flag,
             prompt: (current) =>
-              this.ask(ui, api, field, current ?? currentValue(field, before)),
+              this.ask(
+                ui,
+                api,
+                field,
+                current ?? currentValue(field, before),
+                path,
+              ),
           });
 
-          put(body, field.key, await this.settle(ui, api, field, raw));
+          put(
+            body,
+            field.key,
+            field.kind === "options"
+              ? mergeOptions(optionsOf(before), readOptions(raw))
+              : await this.settle(ui, api, field, raw),
+          );
         }
 
         keepSiblings(body, fields, before);
@@ -488,6 +534,61 @@ function requestFrom(
   }
 
   return readData(raw);
+}
+
+/** Deletes a record the API may only archive, when it was used, and says which of the two it did. */
+export function removeCommand(resource: Resource) {
+  return class Remove extends ResourceCommand {
+    static override description =
+      `Delete ${an(resource.noun)}, or archive one that was used`;
+
+    static override examples = cli(
+      example(resource, "delete"),
+      example(resource, "delete", "<id> --force"),
+    );
+
+    static override args: ArgMap = recordArgs(resource);
+
+    static override flags = {
+      ...companyFlag,
+      force: Flags.boolean({ description: "Skip confirmation" }),
+    };
+
+    async run(): Promise<void> {
+      const { args, flags } = await this.parse(Remove);
+      const ui = this.open(`Delete ${titleCase(resource.noun)}`, flags);
+      const api = this.records(ui, flags.company);
+      const wanted = named(resource, args);
+      const { path } = await this.pathFor(ui, api, resource, wanted.parent);
+      const record = await this.find(
+        ui,
+        api,
+        resource,
+        path,
+        wanted.record,
+        "ignores",
+      );
+      const name = resource.name(record);
+
+      await this.confirmDestructive(ui, `Delete ${resource.noun} \`${name}\`?`);
+
+      const removed = await ui.spin(`Deleting ${resource.noun}...`, () =>
+        api.remove(pathOf(path, record.id)),
+      );
+
+      this.respond(removed);
+
+      ui.success(
+        `${sentence(resource.noun)} \`${name}\` ${removed.archived === true ? "archived, as it was used" : "deleted"}.`,
+      );
+
+      if (removed.archived === true) {
+        ui.info(
+          `Bring it back with \`eufaturo ${resource.topic}:unarchive\` and its ID, \`${record.id}\`.`,
+        );
+      }
+    }
+  };
 }
 
 export function deleteCommand(resource: Resource) {
