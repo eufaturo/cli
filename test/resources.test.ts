@@ -10,6 +10,7 @@ import { customerAddresses, customers } from "../src/resources/customers.js";
 import { documents, recurringInvoices } from "../src/resources/documents.js";
 import { products } from "../src/resources/products.js";
 import * as settings from "../src/resources/settings.js";
+import { productVariants } from "../src/resources/variants.js";
 import { account, command, fakeApi, page } from "./helpers/api.js";
 import {
   allowedIncludes,
@@ -24,6 +25,7 @@ const resources: Resource[] = [
   customers,
   customerAddresses,
   products,
+  productVariants,
   documents,
   recurringInvoices,
   ...Object.values(settings).filter(

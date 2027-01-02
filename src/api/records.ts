@@ -96,6 +96,13 @@ export class RecordsApi {
     return data?.data == null ? undefined : this.record(data);
   }
 
+  /** A delete whose answer says what became of the record. */
+  async remove(path: string): Promise<FlatRecord> {
+    const { data } = await this.send("delete", path, { params: { query: {} } });
+
+    return this.record(data);
+  }
+
   async delete(path: string): Promise<void> {
     await this.send("delete", path, { params: { query: {} } });
   }

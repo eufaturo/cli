@@ -15,12 +15,19 @@ import { noteCommand } from "./commands/document/note.js";
 import DocumentPay from "./commands/document/pay.js";
 import DocumentRelated from "./commands/document/related.js";
 import ProductPrice from "./commands/product/price.js";
+import ProductOptionCreate from "./commands/product-option/create.js";
+import ProductOptionDelete from "./commands/product-option/delete.js";
+import ProductOptionList from "./commands/product-option/list.js";
+import ProductOptionUpdate from "./commands/product-option/update.js";
+import ProductOptionValueDelete from "./commands/product-option-value/delete.js";
+import ProductOptionValueUpdate from "./commands/product-option-value/update.js";
 import {
   actionCommand,
   createCommand,
   deleteCommand,
   getCommand,
   listCommand,
+  removeCommand,
   restoreCommand,
   updateCommand,
 } from "./commands/resource/index.js";
@@ -54,6 +61,7 @@ import {
   vehicles,
   warehouses,
 } from "./resources/settings.js";
+import { productVariants } from "./resources/variants.js";
 
 type Commands = Record<string, Command.Class>;
 
@@ -117,6 +125,27 @@ export const COMMANDS: Commands = {
     description: "Put an archived product back on sale",
     byIdOnly: true,
   }),
+  ...editable(productVariants),
+  "product-variant:list": listCommand(productVariants, [
+    {
+      flag: "archived",
+      description: "Only archived variants, which are left out otherwise",
+      query: "filter[archived]",
+    },
+  ]),
+  "product-variant:delete": removeCommand(productVariants),
+  "product-variant:unarchive": actionCommand(productVariants, {
+    verb: "unarchive",
+    done: "unarchived",
+    description: "Bring back an archived product variant",
+    byIdOnly: true,
+  }),
+  "product-option:list": ProductOptionList,
+  "product-option:create": ProductOptionCreate,
+  "product-option:update": ProductOptionUpdate,
+  "product-option:delete": ProductOptionDelete,
+  "product-option-value:update": ProductOptionValueUpdate,
+  "product-option-value:delete": ProductOptionValueDelete,
   "stock:list": StockList,
   "stock:balance": StockBalance,
   "stock:add": StockAdd,

@@ -21,7 +21,7 @@ type FieldBase = {
 
 export type Field = FieldBase &
   (
-    | { kind?: "text" | "integer" | "boolean" }
+    | { kind?: "text" | "integer" | "decimal" | "boolean" }
     | { kind: "choice"; options: Record<string, string> }
     | {
         kind: "reference";
@@ -29,6 +29,8 @@ export type Field = FieldBase &
         /** Words the API itself takes in place of an id, such as `EUR`. */
         takesCode?: boolean;
       }
+    /** One value for each of the product's options. Its flag is `Size=XL`, and repeatable. */
+    | { kind: "options" }
     /** An amount with its cents, sent as the price in the default one of these groups. */
     | { kind: "price"; in: () => Resource }
   );
