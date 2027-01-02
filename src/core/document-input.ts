@@ -1,7 +1,7 @@
 import { Flags } from "@oclif/core";
 import { EufaturoError } from "./errors.js";
-import { decimal } from "./input.js";
-import { type FlatRecord, recordsIn, textOf } from "./records.js";
+import { cents, decimal } from "./input.js";
+import { type FlatRecord, inCents, recordsIn, textOf } from "./records.js";
 
 export const sequenceFlag = {
   "sequence-id": Flags.string({
@@ -30,7 +30,9 @@ export const DOCUMENT_TYPES = {
   own_assets: "Own assets guide",
 } as const;
 
-export type NoteLine = { source_line_id: string; quantity: number };
+export type NoteLine =
+  | { source_line_id: string; quantity: number }
+  | { source_line_id: string; amount: number };
 
 /** The lines a note corrects: every one in full, or those given as `<line id>:<quantity>`. */
 export function noteLines(
@@ -54,6 +56,49 @@ export function noteLines(
           ? Number(textOf(line.quantity))
           : decimal(quantity),
     };
+  });
+}
+
+/** Whether a line deducts an advance, which a credit note can give back in part. */
+export const deductsAdvance = (line: FlatRecord): boolean =>
+  typeof line.advance_id === "string";
+
+/** What a line deducts of its advance, before VAT. The API shows it as a negative amount. */
+export const deductedCents = (line: FlatRecord): number =>
+  Math.abs(inCents(line.total_without_tax));
+
+/** The advances a credit note gives back, each as `<advance id>:<amount>`, or its ID alone for all of it. */
+export function advanceLines(
+  document: FlatRecord,
+  given: readonly string[],
+): NoteLine[] {
+  return given.map((raw) => {
+    const [wanted = "", amount] = raw.split(":");
+    const lines = correctable(document).filter(
+      (line) =>
+        deductsAdvance(line) && [line.id, line.advance_id].includes(wanted),
+    );
+    const [line] = lines;
+
+    if (line === undefined) {
+      throw new EufaturoError(
+        `The document deducts no advance \`${wanted}\`.`,
+        {
+          code: "resource_not_found",
+        },
+      );
+    }
+
+    if (lines.length > 1) {
+      throw new EufaturoError(
+        `The document deducts advance \`${wanted}\` in more than one line. Use the line's ID: ${lines.map(({ id }) => `\`${id}\``).join(", ")}.`,
+        { code: "resource_ambiguous" },
+      );
+    }
+
+    return amount === undefined
+      ? { source_line_id: line.id, quantity: Number(textOf(line.quantity)) }
+      : { source_line_id: line.id, amount: cents(amount) };
   });
 }
 

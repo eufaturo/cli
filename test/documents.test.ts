@@ -635,3 +635,91 @@ test("an invoice receipt says how it was paid, for its whole total", async (t) =
   assert.equal(refused.error?.code, "invalid_input");
   assert.equal(api.received.length, sent);
 });
+
+test("a credit note gives back an advance, or part of it", async (t) => {
+  const line = (id: string, attributes: Record<string, unknown>) => ({
+    type: "document_lines",
+    id,
+    attributes: { line_type: "product", quantity: 1, ...attributes },
+  });
+  const items = [
+    line("work", { name: "Work", advance_id: null }),
+    line("less", {
+      name: "Advance 2026/1",
+      advance_id: "adv_1",
+      total_without_tax: money(-10000),
+    }),
+  ];
+  const note = { status: 201, body: { data: { ...invoice, id: "n" } } };
+  const api = await fakeApi(t, {
+    [`GET /v1/documents/${ID}`]: {
+      body: {
+        data: {
+          ...invoice,
+          relationships: {
+            lines: { data: items.map(({ type, id }) => ({ type, id })) },
+          },
+        },
+        included: items,
+      },
+    },
+    "GET /v1/sequences": sequences,
+    [`POST /v1/documents/${ID}/credit-note`]: note,
+    [`POST /v1/documents/${ID}/debit-note`]: note,
+  });
+  signIn();
+
+  const linesSent = () =>
+    (api.received.at(-1)?.body as { lines?: unknown } | undefined)?.lines;
+  const sent = async (kind: string, ...flags: string[]) => {
+    const run = await runCommand(command(`document:${kind}-note`), [
+      ID,
+      ...flags,
+    ]);
+
+    assert.equal(run.exitCode, 0, run.stderr);
+
+    return linesSent();
+  };
+  const work = { source_line_id: "work", quantity: 1 };
+  const whole = { source_line_id: "less", quantity: 1 };
+  const part = { source_line_id: "less", amount: 3000 };
+
+  assert.deepEqual(await sent("credit", "--advance=adv_1:30.00"), [part]);
+  assert.deepEqual(await sent("credit", "--advance=less:30,00"), [part]);
+  assert.deepEqual(await sent("credit", "--advance=adv_1"), [whole]);
+  assert.deepEqual(
+    await sent("credit", "--line=work", "--advance=adv_1:30.00"),
+    [work, part],
+  );
+  assert.deepEqual(await sent("credit", "--all"), [work, whole]);
+  assert.deepEqual(await sent("debit", "--all"), [work]);
+
+  for (const [flag, code] of [
+    ["--advance=work:30.00", "resource_not_found"],
+    ["--advance=adv_1:3000", "invalid_input"],
+  ] as const) {
+    const refused = await runCommand(command("document:credit-note"), [
+      ID,
+      flag,
+    ]);
+
+    assert.equal(refused.error?.code, code);
+  }
+
+  for (const [amount, line] of [
+    ["30.00", part],
+    ["100.00", whole],
+  ] as const) {
+    const asked = await renderCommand(command("document:credit-note"), [ID], {
+      answers: {
+        "Lines to correct": ["work", "less"],
+        "How much of Advance 2026/1 to give back": amount,
+      },
+    });
+
+    assert.equal(asked.exitCode, 0, asked.output + asked.stderr);
+    assert.match(asked.output, /Draft credit note `n` created\./);
+    assert.deepEqual(linesSent(), [work, line]);
+  }
+});

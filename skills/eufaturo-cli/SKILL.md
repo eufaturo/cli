@@ -113,6 +113,8 @@ eufaturo document:credit-note <id> --line=<line id>:1 --reason="One unit returne
 
 Line IDs are in `eufaturo document:get <id> --fields=lines`.
 
+A line with an `advance_id` deducts an advance. A credit note can give back part of it, in an amount before VAT: `--advance=<advance id>:30.00`. Without the amount, it gives back all of it.
+
 ## Commands that take JSON
 
 `document:update`, and `create` and `update` of recurring invoices and shipping methods, take the request in `--data`: inline, `@file.json`, or `-` for stdin. An update sends only what changes.

@@ -1,19 +1,32 @@
+import type { Ui } from "@laravel/baton/headless";
 import { cli } from "@laravel/baton/oclif";
 import { Args, Flags } from "@oclif/core";
 import { companyFlag } from "../../core/command.js";
 import { DocumentCommand } from "../../core/document-command.js";
 import {
+  advanceLines,
   correctable,
   dateFlag,
+  deductedCents,
+  deductsAdvance,
+  type NoteLine,
   noteLines,
   sequenceFlag,
 } from "../../core/document-input.js";
 import { EufaturoError } from "../../core/errors.js";
-import { apiDate, today } from "../../core/input.js";
-import { textOf } from "../../core/records.js";
+import { apiDate, cents, complaint, today } from "../../core/input.js";
+import { type FlatRecord, textOf } from "../../core/records.js";
 import { titleCase } from "../../core/resource.js";
 import { pathOf } from "../../core/resource-command.js";
 import { documents } from "../../resources/documents.js";
+
+const advanceFlag = {
+  advance: Flags.string({
+    description:
+      "An advance the document deducted, to give back: `<advance id>` for all of it, or `<advance id>:<amount before VAT>`, such as `<advance id>:30.00`. Repeatable",
+    multiple: true,
+  }),
+};
 
 /** `document:credit-note` and `document:debit-note`, which differ only in what they raise. */
 export function noteCommand(kind: "credit" | "debit") {
@@ -24,6 +37,9 @@ export function noteCommand(kind: "credit" | "debit") {
       `document:${kind}-note`,
       `document:${kind}-note <id> --all --reason="Wrong price"`,
       `document:${kind}-note <id> --line=<line id>:1`,
+      ...(kind === "credit"
+        ? ["document:credit-note <id> --advance=<advance id>:30.00"]
+        : []),
     );
 
     static override args = {
@@ -34,13 +50,14 @@ export function noteCommand(kind: "credit" | "debit") {
       ...companyFlag,
       all: Flags.boolean({
         description: "Correct every line in full",
-        exclusive: ["line"],
+        exclusive: kind === "credit" ? ["line", "advance"] : ["line"],
       }),
       line: Flags.string({
         description:
           "A line to correct, as `<line id>:<quantity>`, or its ID alone for all of it. Repeatable",
         multiple: true,
       }),
+      ...(kind === "credit" ? advanceFlag : {}),
       reason: Flags.string({
         description:
           "Why the note corrects the document. It needs one before it is finalized",
@@ -55,31 +72,53 @@ export function noteCommand(kind: "credit" | "debit") {
       const date = apiDate(flags.date ?? today());
       const api = this.records(ui, flags.company);
       const document = await this.document(ui, api, args.document);
-      const lines = correctable(document);
+      // A debit note charges more, so it has nothing to do with an advance that was deducted.
+      const lines = correctable(document).filter(
+        (line) => kind === "credit" || !deductsAdvance(line),
+      );
+      const advances = (flags as { advance?: string[] }).advance;
 
-      let chosen = flags.all ? lines.map(({ id }) => id) : flags.line;
+      let corrected: NoteLine[];
 
-      if (chosen === undefined) {
+      if (flags.all) {
+        corrected = noteLines(
+          document,
+          lines.map(({ id }) => id),
+        );
+      } else if (flags.line !== undefined || advances !== undefined) {
+        corrected = [
+          ...noteLines(document, flags.line),
+          ...advanceLines(document, advances ?? []),
+        ];
+      } else {
         if (!this.isInteractive) {
           throw new EufaturoError(
-            "Say what to correct, with `--line` or `--all`.",
+            `Say what to correct, with \`--line\`${kind === "credit" ? ", `--advance`" : ""} or \`--all\`.`,
             { code: "invalid_input", exitCode: 2 },
           );
         }
 
-        chosen = [
-          ...(await ui.multiselect({
-            label: "Lines to correct",
-            options: lines.map((line) => ({
-              value: line.id,
-              label: `${textOf(line.quantity)} × ${textOf(line.name)}`,
-            })),
-            required: true,
+        const chosen = await ui.multiselect({
+          label: "Lines to correct",
+          options: lines.map((line) => ({
+            value: line.id,
+            label: `${textOf(line.quantity)} × ${textOf(line.name)}`,
           })),
-        ];
+          required: true,
+        });
+
+        corrected = [];
+
+        for (const line of lines.filter(({ id }) => chosen.includes(id))) {
+          corrected.push(
+            deductsAdvance(line)
+              ? await this.giveBack(ui, line)
+              : { source_line_id: line.id, quantity: Number(line.quantity) },
+          );
+        }
       }
 
-      if (chosen.length === 0) {
+      if (corrected.length === 0) {
         throw new EufaturoError("The document has no lines to correct.");
       }
 
@@ -89,7 +128,7 @@ export function noteCommand(kind: "credit" | "debit") {
         api.act(`${pathOf(documents.path, document.id)}/${kind}-note`, {
           sequence_id: sequence,
           date,
-          lines: noteLines(document, chosen),
+          lines: corrected,
           ...(flags.reason === undefined ? {} : { reason: flags.reason }),
         }),
       );
@@ -100,6 +139,24 @@ export function noteCommand(kind: "credit" | "debit") {
       ui.info(
         `Issue it with \`eufaturo document:finalize ${note?.id ?? ""}\`.`,
       );
+    }
+
+    /** All of an advance goes back as the line it is, and part of it as an amount. */
+    async giveBack(ui: Ui, line: FlatRecord): Promise<NoteLine> {
+      const all = deductedCents(line);
+      const amount = cents(
+        await ui.text({
+          label: `How much of ${textOf(line.name)} to give back`,
+          hint: "Before VAT",
+          defaultValue: (all / 100).toFixed(2),
+          required: true,
+          validate: complaint(cents),
+        }),
+      );
+
+      return amount === all
+        ? { source_line_id: line.id, quantity: Number(line.quantity) }
+        : { source_line_id: line.id, amount };
     }
   };
 }
